@@ -3,10 +3,17 @@
 
 // x / y = linke obere Ecke seines Kastens in Pixeln, vx / vy = Geschwindigkeit
 // blick = 1 schaut nach rechts, -1 nach links; schritt zählt für die Beine beim Laufen
-const bergmann = { x: 0, y: 0, vx: 0, vy: 0, blick: 1, amBoden: false, schritt: 0 };
+// schwung = 1 direkt nach einem Hackenschlag, läuft dann auf 0 zurück
+const bergmann = { x: 0, y: 0, vx: 0, vy: 0, blick: 1, amBoden: false, schritt: 0, schwung: 0, schlagNachUnten: false };
 
 function bergmannStart() {
-  bergmann.x = START_SPALTE * BLOCK + (BLOCK - BERGMANN_BREITE) / 2;
+  // Gleich neben der Startspalte einen Platz suchen, wo die Grasnarbe noch fest ist (nicht weggegraben)
+  let spalte = START_SPALTE;
+  for (let d = 0; d < WELT_BREITE; d++) {
+    if (istFest(START_SPALTE + d, 0)) { spalte = START_SPALTE + d; break; }
+    if (istFest(START_SPALTE - d, 0) && START_SPALTE - d >= 0) { spalte = START_SPALTE - d; break; }
+  }
+  bergmann.x = spalte * BLOCK + (BLOCK - BERGMANN_BREITE) / 2;
   bergmann.y = -BERGMANN_HOEHE - 0.01;              // steht auf der Grasnarbe
   bergmann.vx = 0; bergmann.vy = 0; bergmann.blick = 1;
 }
@@ -90,9 +97,11 @@ function zeichneBergmann(b) {
   ctx.fillStyle = f.hose; ctx.fillRect(-6, 18, 12, 4);
   ctx.fillRect(-4, 12, 2, 6); ctx.fillRect(2, 12, 2, 6);
 
-  // Arm, der beim Laufen gegen das Bein schwingt
-  ctx.fillStyle = '#335c94'; ctx.fillRect(-2 - bein * 0.8, 13, 4, 7);
-  ctx.fillStyle = f.haut; ctx.fillRect(-2 - bein * 0.8, 19, 4, 3);
+  // Arm, der beim Laufen gegen das Bein schwingt, mit der Spitzhacke in der Hand
+  const arm = b.schwung > 0 ? 0 : -bein * 0.8;
+  zeichneSpitzhacke(b, arm);
+  ctx.fillStyle = '#335c94'; ctx.fillRect(-2 + arm, 13, 4, 7);
+  ctx.fillStyle = f.haut; ctx.fillRect(-2 + arm, 19, 4, 3);
 
   // Kopf mit Auge und Nase
   ctx.fillStyle = f.haut; ctx.fillRect(-5, 4, 10, 9);
@@ -105,5 +114,23 @@ function zeichneBergmann(b) {
   ctx.fillRect(-8, 4, 16, 2);
   ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(-8, 5, 16, 1);
   ctx.fillStyle = f.lampe; ctx.fillRect(4, 0, 3, 3);
+  ctx.restore();
+}
+
+// Die Spitzhacke: in Ruhe über der Schulter, beim Schlag erst nach hinten ausholen, dann zuschlagen.
+// winkel 0 = Stiel zeigt nach oben, positive Winkel drehen nach vorne.
+function zeichneSpitzhacke(b, arm) {
+  let winkel = -0.5;
+  if (b.schwung > 0) {
+    const p = 1 - b.schwung;                                   // 0 = Schlag beginnt, 1 = fertig
+    const ende = b.schlagNachUnten ? 2.6 : 1.7;
+    winkel = p < 0.35 ? -0.5 - p / 0.35 * 1.0 : -1.5 + Math.min(1, (p - 0.35) / 0.25) * (ende + 1.5);
+  }
+  ctx.save();
+  ctx.translate(arm, 20); ctx.rotate(winkel);
+  ctx.fillStyle = '#8a5a32'; ctx.fillRect(-1.5, -17, 3, 19);   // Holzstiel
+  ctx.fillStyle = '#9aa1a6';                                  // Eisenkopf mit zwei Spitzen
+  ctx.beginPath(); ctx.moveTo(-9, -15); ctx.lineTo(0, -19); ctx.lineTo(10, -14); ctx.lineTo(0, -16); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#c9ced1'; ctx.fillRect(-2, -19, 4, 4);
   ctx.restore();
 }

@@ -1,5 +1,5 @@
 // Grubenwerk – ansicht.js
-// Kamera, Himmel mit Sonne, Hügeln und Wolken, die Hauptzeichnung draw() und die Anzeigen.
+// Kamera, Himmel mit Sonne, Hügeln und Wolken und die Hauptzeichnung draw().
 
 // ---------- Kamera ----------
 // cam.x / cam.y = der Weltpunkt (in Pixeln), der in der Bildmitte liegt
@@ -145,9 +145,11 @@ function draw(zeit) {
       ctx.fillRect(-4, wy, 4, unten - wy); ctx.fillRect(weltRechts, wy, 4, unten - wy);
     }
   }
-  if (oben < 8) zeichneOberflaeche(links, rechts);
+  if (oben < 8) { zeichneOberflaeche(links, rechts); zeichneSchleifstein(zeit); }
   zeichneTiefenmarken(oben, unten);
+  zeichneRisse();
   zeichneBergmann(bergmann);
+  zeichneKrumen();
   if (zeiger) zeichneZeiger();
   zeigeTiefe();
 }
@@ -170,30 +172,4 @@ let zeiger = null;
 function zeichneZeiger() {
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 / cam.zoom;
   ctx.strokeRect(zeiger.x * BLOCK + 1, zeiger.y * BLOCK + 1, BLOCK - 2, BLOCK - 2);
-}
-
-// ---------- Anzeigen ----------
-const tiefeEl = document.getElementById('tiefe');
-const infoEl = document.getElementById('info');
-let letzteTiefe = -1;
-function zeigeTiefe() {
-  const m = bergmannTiefe();
-  if (m === letzteTiefe) return;
-  letzteTiefe = m;
-  rekord = Math.max(rekord, m);
-  tiefeEl.innerHTML = `<b>${m} m</b> <small>Rekord ${rekord} m</small>`;
-}
-function zeigeInfo() {
-  let text = `Welt Nr. ${samen} · ${abschnitte.size} Abschnitte erzeugt`;
-  if (zeiger) {
-    const art = holeBlock(zeiger.x, zeiger.y);
-    if (art !== LUFT) text = `${BLOECKE[art].name} in ${Math.max(0, zeiger.y)} m Tiefe · ` + text;
-  }
-  infoEl.textContent = text;
-}
-function zeigeLegende() {
-  document.getElementById('legende').innerHTML = LEGENDE.map(a => {
-    const b = BLOECKE[a];
-    return `<span><i style="background:${b.farbe}">${b.sprenkel ? `<em style="background:${b.sprenkel}"></em>` : ''}</i>${b.name}</span>`;
-  }).join('');
 }

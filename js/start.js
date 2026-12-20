@@ -6,7 +6,9 @@ let letzteZeit = performance.now(), spielzeit = 0, infoUhr = 0;
 function loop(jetzt) {
   const dt = Math.min(0.1, (jetzt - letzteZeit) / 1000);
   letzteZeit = jetzt; spielzeit += dt;
-  bewegeBergmann(bergmann, dt, eingabe());
+  const e = eingabe();
+  bewegeBergmann(bergmann, dt, e);
+  aktualisiereGraben(dt, e);
   kameraFolgen(dt);
   draw(spielzeit);
   infoUhr += dt;
@@ -18,22 +20,28 @@ function loop(jetzt) {
 // gespeichert = was beim Neuladen der Seite erhalten bleiben soll (Weltnummer, Bergmann, Kamera)
 function starte(gespeichert) {
   resize();
+  leisteMessen();
   macheMuster();
   zeigeLegende();
   if (gespeichert && gespeichert.samen) {
     neueWelt(gespeichert.samen);
+    for (const [x, y] of gespeichert.gegraben || []) { setzeBlock(x, y, LUFT); gegraben.push([x, y]); }
+    if (gespeichert.hacke) Object.assign(hacke, gespeichert.hacke);
     Object.assign(cam, gespeichert.cam);
-    if (gespeichert.bergmann) Object.assign(bergmann, gespeichert.bergmann); else bergmannStart();
+    if (gespeichert.bergmann) Object.assign(bergmann, gespeichert.bergmann);
+    if (!gespeichert.bergmann || stoesstAn(bergmann)) bergmannStart();
     rekord = gespeichert.rekord || 0;
   } else { bergmannStart(); kameraStart(); }
   kameraBegrenzen();
   samenEl.value = samen;
   zeigeInfo();
+  zeigeHacke();
   requestAnimationFrame(loop);
 }
-addEventListener('resize', () => { resize(); kameraBegrenzen(); });
+addEventListener('resize', () => { resize(); leisteMessen(); kameraBegrenzen(); });
 
 const hot = window.claude && window.claude.hot;
 if (hot) hot.snapshot(() => ({ samen, cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
-  bergmann: { x: bergmann.x, y: bergmann.y, blick: bergmann.blick }, rekord }));
+  bergmann: { x: bergmann.x, y: bergmann.y, blick: bergmann.blick }, rekord,
+  gegraben, hacke: { haltbarkeit: hacke.haltbarkeit } }));
 if (hot && hot.ready) hot.ready(starte); else starte(hot && hot.data);

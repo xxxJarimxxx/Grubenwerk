@@ -15,11 +15,17 @@ function zeigerAuf(sx, sy) {
   zeigeInfo();
 }
 
+// Wo liegt dieser Bildschirmpunkt in der Welt (als Block)?
+function blockBei(sx, sy) { const w = bildschirmZuWelt(sx, sy); return { x: Math.floor(w.x / BLOCK), y: Math.floor(w.y / BLOCK) }; }
+
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   finger.set(e.pointerId, lage(e));
   canvas.classList.add('ziehen');
   if (finger.size === 1) { tippStart = lage(e); tippGueltig = true; } else tippGueltig = false;
+  // Maus oder Finger auf einem Block direkt neben dem Bergmann: festhalten = graben
+  const z = blockBei(tippStart.x, tippStart.y);
+  tippZiel = finger.size === 1 && istGrabbar(z.x, z.y) ? z : null;
   if (finger.size === 2) { const p = pinch(); pinchAbstand = p.abstand; pinchMitte = p.mitte; }
 });
 canvas.addEventListener('pointermove', e => {
@@ -30,8 +36,8 @@ canvas.addEventListener('pointermove', e => {
   }
   const vorher = finger.get(e.pointerId);
   finger.set(e.pointerId, p);
-  if (tippGueltig && Math.hypot(p.x - tippStart.x, p.y - tippStart.y) > 8) tippGueltig = false;
-  if (finger.size === 1) {
+  if (tippGueltig && Math.hypot(p.x - tippStart.x, p.y - tippStart.y) > 8) { tippGueltig = false; tippZiel = null; }
+  if (finger.size === 1 && !tippZiel) {
     freieSicht = 3;                                       // nach dem Ziehen 3 Sekunden frei umsehen
     cam.x -= (p.x - vorher.x) / cam.zoom; cam.y -= (p.y - vorher.y) / cam.zoom;
     kameraBegrenzen();
@@ -46,6 +52,7 @@ canvas.addEventListener('pointermove', e => {
 function fingerWeg(e) {
   if (tippGueltig && finger.size === 1) { const p = lage(e); zeigerAuf(p.x, p.y); }   // Antippen: Block anzeigen
   finger.delete(e.pointerId);
+  tippZiel = null;
   if (finger.size < 2) pinchAbstand = 0;
   if (finger.size === 0) canvas.classList.remove('ziehen');
 }
@@ -62,6 +69,8 @@ canvas.addEventListener('wheel', e => {
 }, { passive: false });
 
 // ---------- Tastatur: Pfeiltasten oder A/D laufen, W, Pfeil hoch oder Leertaste springen ----------
+// Gegen eine Wand laufen = seitlich graben, Pfeil runter oder S = nach unten graben,
+// runter und seitlich zusammen = schräg nach unten graben
 const tasten = new Set();
 const SPIELTASTEN = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '];
 addEventListener('keydown', e => {
@@ -78,7 +87,7 @@ addEventListener('blur', () => { tasten.clear(); fingerTasten.clear(); });
 // ---------- Fingertasten auf dem Handy ----------
 // Solange ein Finger auf der Taste liegt, ist sie gedrückt.
 const fingerTasten = new Set();
-for (const [id, name] of [['tLinks', 'links'], ['tRechts', 'rechts'], ['tSprung', 'sprung']]) {
+for (const [id, name] of [['tLinks', 'links'], ['tRechts', 'rechts'], ['tSprung', 'sprung'], ['tGraben', 'runter']]) {
   const knopf = document.getElementById(id);
   const los = e => { e.preventDefault(); knopf.setPointerCapture(e.pointerId); fingerTasten.add(name); knopf.classList.add('an'); };
   const aus = () => { fingerTasten.delete(name); knopf.classList.remove('an'); };
@@ -90,14 +99,15 @@ for (const [id, name] of [['tLinks', 'links'], ['tRechts', 'rechts'], ['tSprung'
 // Wer den Bildschirm mit dem Finger berührt, bekommt die Fingertasten angezeigt
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') document.body.classList.add('finger'); }, true);
 
-// Was der Spieler gerade will: laufen (-1, 0, 1) und springen
+// Was der Spieler gerade will: laufen (-1, 0, 1), springen und nach unten graben
 function eingabe() {
   const links = tasten.has('arrowleft') || tasten.has('a') || fingerTasten.has('links');
   const rechts = tasten.has('arrowright') || tasten.has('d') || fingerTasten.has('rechts');
   const springen = tasten.has('arrowup') || tasten.has('w') || tasten.has(' ') || fingerTasten.has('sprung');
+  const runter = tasten.has('arrowdown') || tasten.has('s') || fingerTasten.has('runter');
   const richtung = (rechts ? 1 : 0) - (links ? 1 : 0);
-  if (richtung || springen) freieSicht = 0;              // wer läuft, will den Bergmann sehen
-  return { richtung, springen };
+  if (richtung || springen || runter) freieSicht = 0;    // wer läuft, will den Bergmann sehen
+  return { richtung, springen, runter };
 }
 
 // ---------- Knöpfe ----------
@@ -109,6 +119,9 @@ function startNeueWelt(nr) {
   bergmannStart();
   zumBergmann();
   rekord = 0; letzteTiefe = -1;
+  schaden.clear(); gegraben.length = 0;
+  hacke.haltbarkeit = hacke.maxHaltbarkeit;
+  zeigeHacke();
   zeigeInfo();
 }
 document.getElementById('neueWelt').onclick = () => startNeueWelt(1 + Math.floor(Math.random() * 99999));

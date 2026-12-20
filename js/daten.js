@@ -7,7 +7,9 @@
 //   welt.js             Zufall mit Samen, Abschnitte, Blöcke lesen und setzen, Weltgenerator
 //   welt-zeichnen.js    Blöcke, Erze, Felswand und Abschnittsbilder zeichnen
 //   bergmann.js         der Bergmann: Laufen, Springen, Fallen, Zusammenstöße, Zeichnen
-//   ansicht.js          Kamera, Himmel, Hauptzeichnung draw(), Anzeigen
+//   graben.js           Spitzhacke: zuschlagen, Risse, Haltbarkeit, Härte, Krümel, Schleifstein
+//   ansicht.js          Kamera, Himmel, Hauptzeichnung draw()
+//   anzeige.js          Tiefe, Hacke, Meldungen, Info, Legende
 //   steuerung.js        Maus, Finger, Mausrad, Tastatur, Knöpfe
 //   start.js            Spielschleife und Start
 // =====================================================================
@@ -41,6 +43,12 @@ const BERGMANN_FARBEN = {
   helm: '#f2c230', lampe: '#fff6b0', haut: '#f1c39b', hemd: '#3f6fb0',
   hose: '#5a4632', stiefel: '#2b211a', auge: '#2a1d14'
 };
+
+// ---------- Die Spitzhacke (zum Drehen!) ----------
+const HACKE_START_HALTBARKEIT = 10;   // so viele Blöcke hält die erste Hacke, dann ist sie stumpf
+const HACKE_START_STAERKE = 1;        // so viel Schaden macht ein Schlag (Stein hat 3 Lebenspunkte)
+const HACKE_START_STUFE = 1;          // Blöcke mit höherer Härte schafft sie nicht
+const SCHLAG_PAUSE = 0.28;            // Sekunden zwischen zwei Schlägen
 
 // ---------- Blockarten ----------
 // farbe:    Grundfarbe des Blocks (null = unsichtbar)

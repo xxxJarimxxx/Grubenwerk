@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Grubenwerk – Glück auf!</title>
-<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 2: Ein kleiner Bergmann mit gelbem Helm und Grubenlampe läuft und springt über eine Wiese mit Mulden, unter der Erde und Stein mit Kohle, Kupfer und Zinn liegen. Man steuert ihn mit Pfeiltasten oder runden Fingertasten, die Kamera folgt ihm, und eine Weltnummer erzeugt immer dieselbe Welt. Ein Grabe- und Bergbauspiel in der Seitenansicht im Stil klassischer Mining-Spiele.">
+<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 3: Ein kleiner Bergmann mit gelbem Helm und Spitzhacke hackt sich Block für Block durch Erde und Stein mit Kohle, Kupfer und Zinn; Blöcke bekommen Risse und zerbrechen, nach 10 Blöcken ist die Hacke stumpf und wird oben am Schleifstein geschärft. Man steuert ihn mit Pfeiltasten oder runden Fingertasten, die Kamera folgt ihm, und eine Weltnummer erzeugt immer dieselbe Welt. Ein Grabe- und Bergbauspiel in der Seitenansicht im Stil klassischer Mining-Spiele.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -23,10 +23,13 @@
   <button id="zin" type="button" aria-label="Hineinzoomen">+</button>
   <button id="zout" type="button" aria-label="Herauszoomen">−</button>
 </div>
+<div class="hacke" id="hackeAnzeige"></div>
+<div class="meldung" id="meldung" role="status"></div>
 <div class="info" id="info"></div>
 <div class="fingertasten" aria-label="Steuerung">
   <button id="tLinks" type="button" aria-label="Nach links"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 5 10l8 7z"/></svg></button>
   <button id="tRechts" type="button" aria-label="Nach rechts"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l8 7-8 7z"/></svg></button>
+  <button id="tGraben" type="button" aria-label="Nach unten graben"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 8 7-8z"/></svg></button>
   <button id="tSprung" type="button" aria-label="Springen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13l7-8 7 8z"/></svg></button>
 </div>
 
@@ -34,7 +37,9 @@
 <script src="js/welt.js"></script>
 <script src="js/welt-zeichnen.js"></script>
 <script src="js/bergmann.js"></script>
+<script src="js/graben.js"></script>
 <script src="js/ansicht.js"></script>
+<script src="js/anzeige.js"></script>
 <script src="js/steuerung.js"></script>
 <script src="js/start.js"></script>
 </body>
