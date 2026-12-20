@@ -4,7 +4,7 @@
 // ---------- Spielschleife: Bergmann bewegen, Kamera nachziehen, neu zeichnen ----------
 let letzteZeit = performance.now(), spielzeit = 0, infoUhr = 0;
 function loop(jetzt) {
-  const dt = Math.min(0.1, (jetzt - letzteZeit) / 1000);
+  const dt = Math.max(0, Math.min(0.1, (jetzt - letzteZeit) / 1000));   // nie negativ, nie zu groß
   letzteZeit = jetzt; spielzeit += dt;
   const e = eingabe();
   bewegeBergmann(bergmann, dt, e);
@@ -27,6 +27,7 @@ function starte(gespeichert) {
     neueWelt(gespeichert.samen);
     for (const [x, y] of gespeichert.gegraben || []) { setzeBlock(x, y, LUFT); gegraben.push([x, y]); }
     if (gespeichert.hacke) Object.assign(hacke, gespeichert.hacke);
+    (gespeichert.rucksack || []).forEach((p, i) => { if (i < RUCKSACK_PLAETZE) rucksack[i] = p; });
     Object.assign(cam, gespeichert.cam);
     if (gespeichert.bergmann) Object.assign(bergmann, gespeichert.bergmann);
     if (!gespeichert.bergmann || stoesstAn(bergmann)) bergmannStart();
@@ -36,6 +37,7 @@ function starte(gespeichert) {
   samenEl.value = samen;
   zeigeInfo();
   zeigeHacke();
+  zeigeRucksack();
   requestAnimationFrame(loop);
 }
 addEventListener('resize', () => { resize(); leisteMessen(); kameraBegrenzen(); });
@@ -43,5 +45,5 @@ addEventListener('resize', () => { resize(); leisteMessen(); kameraBegrenzen(); 
 const hot = window.claude && window.claude.hot;
 if (hot) hot.snapshot(() => ({ samen, cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
   bergmann: { x: bergmann.x, y: bergmann.y, blick: bergmann.blick }, rekord,
-  gegraben, hacke: { haltbarkeit: hacke.haltbarkeit } }));
+  gegraben, hacke: { haltbarkeit: hacke.haltbarkeit }, rucksack }));
 if (hot && hot.ready) hot.ready(starte); else starte(hot && hot.data);

@@ -46,10 +46,12 @@ function bewegeBergmann(b, dt, eingabe) {
   const schritte = Math.max(1, Math.ceil(Math.max(Math.abs(b.vx), Math.abs(b.vy)) * dt / 10));
   const t = dt / schritte;
   b.amBoden = false;
+  // Notbremse: Steckt er irgendwie im Gestein, setzen wir ihn sicher nach oben.
+  if (stoesstAn(b)) { bergmannStart(); return; }
   for (let i = 0; i < schritte; i++) {
     // erst waagerecht ...
     b.x += b.vx * t;
-    if (stoesstAn(b)) {
+    if (b.vx !== 0 && stoesstAn(b)) {
       if (b.vx > 0) b.x = Math.floor((b.x + BERGMANN_BREITE) / BLOCK) * BLOCK - BERGMANN_BREITE - 0.01;
       else b.x = (Math.floor(b.x / BLOCK) + 1) * BLOCK + 0.01;
       b.vx = 0;

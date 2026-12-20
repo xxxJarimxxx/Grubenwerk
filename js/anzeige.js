@@ -17,7 +17,10 @@ function meldung(text, gut) {
 const hackeEl = document.getElementById('hackeAnzeige');
 function zeigeHacke() {
   const voll = hacke.haltbarkeit, max = hacke.maxHaltbarkeit;
-  const kaestchen = Array.from({ length: max }, (_, i) => `<i class="${i < voll ? 'voll' : ''}"></i>`).join('');
+  // Bis 20 Blöcke ein Kästchen pro Block, bei späteren Hacken ein Balken
+  const kaestchen = max <= 20
+    ? Array.from({ length: max }, (_, i) => `<i class="${i < voll ? 'voll' : ''}"></i>`).join('')
+    : `<span class="balken"><span style="width:${voll / max * 100}%"></span></span>`;
   const stumpf = voll === 0;
   hackeEl.className = 'hacke' + (stumpf ? ' stumpf' : '');
   hackeEl.innerHTML = `<div class="kopf"><b>${hacke.name}</b> <small>Stufe ${hacke.stufe}</small></div>

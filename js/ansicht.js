@@ -147,7 +147,9 @@ function draw(zeit) {
   }
   if (oben < 8) { zeichneOberflaeche(links, rechts); zeichneSchleifstein(zeit); }
   zeichneTiefenmarken(oben, unten);
+  zeichneGlitzern(links, rechts, oben, unten, zeit);
   zeichneRisse();
+  zeichneBrocken(zeit);
   zeichneBergmann(bergmann);
   zeichneKrumen();
   if (zeiger) zeichneZeiger();

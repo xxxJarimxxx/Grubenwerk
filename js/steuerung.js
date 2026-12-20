@@ -120,6 +120,8 @@ function startNeueWelt(nr) {
   zumBergmann();
   rekord = 0; letzteTiefe = -1;
   schaden.clear(); gegraben.length = 0;
+  rucksack.fill(null); brocken.length = 0;
+  zeigeRucksack();
   hacke.haltbarkeit = hacke.maxHaltbarkeit;
   zeigeHacke();
   zeigeInfo();

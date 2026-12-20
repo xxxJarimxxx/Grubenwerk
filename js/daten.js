@@ -8,6 +8,7 @@
 //   welt-zeichnen.js    Blöcke, Erze, Felswand und Abschnittsbilder zeichnen
 //   bergmann.js         der Bergmann: Laufen, Springen, Fallen, Zusammenstöße, Zeichnen
 //   graben.js           Spitzhacke: zuschlagen, Risse, Haltbarkeit, Härte, Krümel, Schleifstein
+//   rucksack.js         Brocken, die in den Rucksack fliegen, Rucksack mit Plätzen, Glitzern der Erze
 //   ansicht.js          Kamera, Himmel, Hauptzeichnung draw()
 //   anzeige.js          Tiefe, Hacke, Meldungen, Info, Legende
 //   steuerung.js        Maus, Finger, Mausrad, Tastatur, Knöpfe
@@ -26,9 +27,11 @@ const ERDE_DICKE = 3;          // so viele Zeilen Erde unter dem Gras
 const ERZ_ANTEIL = {           // wie oft ein Steinblock ein Erz ist (0.04 = 4 %)
   kohle: 0.04,
   kupfer: 0.02,
-  zinn: 0.02
+  zinn: 0.02,
+  eisen: 0.015
 };
 const ZINN_AB = 20;            // Zinn gibt es erst ab dieser Tiefe (Meter)
+const EISEN_AB = 40;           // Eisen gibt es erst ab dieser Tiefe (Meter)
 const MULDEN = 4;              // so viele kleine Mulden hat die Wiese
 const MIN_ZOOM = 0.25, MAX_ZOOM = 3;
 
@@ -56,19 +59,25 @@ const SCHLAG_PAUSE = 0.28;            // Sekunden zwischen zwei Schlägen
 // haerte:   wie hart der Block ist (ab Abend 3)
 // wert:     so viele Münzen bringt er beim Händler (ab Abend 5)
 // fest:     kann man hindurchlaufen? (ab Abend 2)
-const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7;
+// fund:     wie oft der Block einen Brocken für den Rucksack fallen lässt (1 = immer, 0.3 = 30 %)
+const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8;
 const BLOECKE = [
-  { name: 'Luft',     farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,  fest: false },
-  { name: 'Erde',     farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,  fest: true  },
-  { name: 'Stein',    farbe: '#7d7b78', sprenkel: null,      haerte: 1,  wert: 1,  fest: true  },
-  { name: 'Kohle',    farbe: '#7d7b78', sprenkel: '#1f1c1a', haerte: 1,  wert: 3,  fest: true  },
-  { name: 'Kupfer',   farbe: '#7d7b78', sprenkel: '#e07a3c', haerte: 1,  wert: 6,  fest: true  },
-  { name: 'Zinn',     farbe: '#7d7b78', sprenkel: '#cfe0ea', haerte: 1,  wert: 9,  fest: true  },
-  { name: 'Gras',     farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,  fest: true  },
-  { name: 'Felswand', farbe: '#3d3532', sprenkel: null,      haerte: 99, wert: 0,  fest: true  }
+  { name: 'Luft',     farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,  fest: false, fund: 0   },
+  { name: 'Erde',     farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,  fest: true,  fund: 0   },
+  { name: 'Stein',    farbe: '#7d7b78', sprenkel: null,      haerte: 1,  wert: 1,  fest: true,  fund: 0.3 },
+  { name: 'Kohle',    farbe: '#7d7b78', sprenkel: '#1f1c1a', haerte: 1,  wert: 3,  fest: true,  fund: 1   },
+  { name: 'Kupfer',   farbe: '#7d7b78', sprenkel: '#e07a3c', haerte: 1,  wert: 6,  fest: true,  fund: 1   },
+  { name: 'Zinn',     farbe: '#7d7b78', sprenkel: '#cfe0ea', haerte: 1,  wert: 9,  fest: true,  fund: 1   },
+  { name: 'Gras',     farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,  fest: true,  fund: 0   },
+  { name: 'Felswand', farbe: '#3d3532', sprenkel: null,      haerte: 99, wert: 0,  fest: true,  fund: 0   },
+  { name: 'Eisen',    farbe: '#7d7b78', sprenkel: '#a4482c', haerte: 2,  wert: 15, fest: true,  fund: 1   }
 ];
 // Diese Blöcke stehen in der Legende oben in der Leiste
-const LEGENDE = [ERDE, STEIN, KOHLE, KUPFER, ZINN];
+const LEGENDE = [ERDE, STEIN, KOHLE, KUPFER, ZINN, EISEN];
+
+// ---------- Der Rucksack (zum Drehen!) ----------
+const RUCKSACK_PLAETZE = 8;    // so viele Plätze hat der Rucksack
+const STAPEL_GROESSE = 10;     // so viele gleiche Brocken passen auf einen Platz
 
 // ---------- Spielzustand ----------
 let samen = 1 + Math.floor(Math.random() * 99999);  // die Nummer der Welt

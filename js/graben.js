@@ -52,6 +52,7 @@ function aktualisiereGraben(dt, e) {
     if (schlagUhr <= 0) { schlage(ziel.x, ziel.y); schlagUhr = SCHLAG_PAUSE; }
   }
   bewegeKrumen(dt);
+  bewegeBrocken(dt);
   pruefeSchleifstein();
 }
 
@@ -81,6 +82,7 @@ function schlage(x, y) {
   schaden.delete(schluessel);
   setzeBlock(x, y, LUFT);
   gegraben.push([x, y]);
+  brockenFallenLassen(x, y, art);
   krumelWolke(mx, my, blockArt, 14);
   hacke.haltbarkeit--;
   zeigeHacke();

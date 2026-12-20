@@ -65,7 +65,9 @@ function waehleBlock(x, y, zufall) {
   const r = zufall();
   if (r < ERZ_ANTEIL.kohle) return KOHLE;
   if (r < ERZ_ANTEIL.kohle + ERZ_ANTEIL.kupfer) return KUPFER;
-  if (y >= ZINN_AB && r < ERZ_ANTEIL.kohle + ERZ_ANTEIL.kupfer + ERZ_ANTEIL.zinn) return ZINN;
+  const bisZinn = ERZ_ANTEIL.kohle + ERZ_ANTEIL.kupfer + ERZ_ANTEIL.zinn;
+  if (y >= ZINN_AB && r < bisZinn) return ZINN;
+  if (y >= EISEN_AB && r >= bisZinn && r < bisZinn + ERZ_ANTEIL.eisen) return EISEN;
   return STEIN;
 }
 
