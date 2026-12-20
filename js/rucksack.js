@@ -119,4 +119,5 @@ function zeigeRucksack(neu) {
         <i style="background:${b.farbe}">${b.sprenkel ? `<em style="background:${b.sprenkel}"></em>` : ''}</i>
         <b>${p.anzahl}</b><span>${b.name}</span></div>`;
     }).join('') + '</div>';
+  zeigeHacke();                                       // Seil-Knopf, wenn der Rucksack voll ist
 }

@@ -25,16 +25,18 @@ function zeigeHacke() {
   hackeEl.className = 'hacke' + (stumpf ? ' stumpf' : '');
   hackeEl.innerHTML = `<div class="kopf"><b>${hacke.name}</b> <small>Stufe ${hacke.stufe}</small></div>
     <div class="kaestchen" aria-label="Haltbarkeit ${voll} von ${max} Blöcken">${kaestchen}</div>
-    <small>${stumpf ? 'Stumpf! Zum Schleifstein an der Oberfläche.' : `hält noch ${voll} ${voll === 1 ? 'Block' : 'Blöcke'}`}</small>
-    ${stumpf && bergmannTiefe() > 0 ? '<button type="button" id="seil">Seil hochziehen</button>' : ''}`;
+    <small>${stumpf ? 'Stumpf! Ab zum Schmied an der Oberfläche.' : `hält noch ${voll} ${voll === 1 ? 'Block' : 'Blöcke'}`}</small>
+    ${(stumpf || rucksackVoll()) && bergmannTiefe() > 0 ? '<button type="button" id="seil">Seil hochziehen</button>' : ''}`;
   const seil = document.getElementById('seil');
   if (seil) seil.onclick = seilHochziehen;
 }
 // Notausgang, solange es keine Leitern gibt: die Kumpel ziehen den Bergmann am Seil hoch
+// (wenn die Hacke stumpf oder der Rucksack voll ist)
 function seilHochziehen() {
   bergmannStart();
   zumBergmann();
-  meldung('Die Kumpel haben dich hochgezogen. Glück auf!', true);
+  meldung(hacke.haltbarkeit === 0 ? 'Hochgezogen! Der Schmied rechts schärft deine Hacke.'
+    : 'Hochgezogen! Der Händler links kauft deine Funde.', true);
   zeigeHacke();
 }
 
@@ -52,7 +54,7 @@ function zeigeTiefe() {
   if (m === letzteTiefe) return;
   letzteTiefe = m;
   rekord = Math.max(rekord, m);
-  if (hacke.haltbarkeit === 0) zeigeHacke();            // Seil-Knopf erscheint oder verschwindet
+  if (hacke.haltbarkeit === 0 || rucksackVoll()) zeigeHacke();   // Seil-Knopf erscheint oder verschwindet
   tiefeEl.innerHTML = `<b>${m} m</b> <small>Rekord ${rekord} m</small>`;
 }
 function zeigeInfo() {

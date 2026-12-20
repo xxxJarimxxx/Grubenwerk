@@ -123,3 +123,62 @@ body.finger .zoom{display:none}
   .meldung{left:auto;right:12px;transform:none;max-width:calc(100vw - 210px);font-size:14px}
 }
 @media (max-width:1000px) and (hover:hover){.info{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px)}}
+
+/* Münzen in der Leiste */
+.muenzen{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:#0006;min-height:44px}
+.muenzen b{font-size:22px;font-variant-numeric:tabular-nums}
+.muenzen small{font-size:12px;opacity:.75}
+.muenzen.neu{animation:klimper .45s}
+@media (prefers-reduced-motion:reduce){.muenzen.neu{animation:none}}
+i.muenze{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;
+  background:radial-gradient(circle at 35% 35%,#fff3b0 0 18%,#f2c230 19% 62%,#b8801f 63%);border:1px solid #6b4a10}
+
+/* Knopf „Zum Händler“ / „Zum Schmied“ über dem Rucksack */
+.handeln{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px);
+  font-size:18px;padding:0 20px;min-height:48px;box-shadow:0 3px 0 #7a5a1c,0 2px 14px #000a}
+.handeln:active{transform:translateX(-50%) translateY(2px)}
+.handeln small{font-size:12px;font-weight:600;opacity:.7;margin-left:6px}
+.handeln[hidden]{display:none}
+body.finger .handeln{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px)}
+body.finger .handeln small{display:none}
+body.anTuer .info{display:none}
+@media (hover:none) and (pointer:coarse){
+  .handeln{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px)}
+  .handeln small{display:none}
+}
+
+/* Ladenfenster von Händler und Schmied */
+.laden{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--leiste-h,64px) + 10px);z-index:5;
+  width:min(430px,calc(100vw - 16px));max-height:calc(100vh - var(--leiste-h,64px) - 200px);overflow:auto;
+  background:linear-gradient(var(--holz2),var(--holz));border:3px solid #1a120c;border-radius:12px;padding:10px 14px 14px;
+  box-shadow:0 6px 24px #000c}
+.laden[hidden]{display:none}
+/* Großer Bildschirm: Laden rechts, damit man Bergmann und Haus in der Mitte noch sieht */
+@media (min-width:900px){.laden{left:auto;right:16px;transform:none}}
+.laden header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.laden h2{margin:0;font-size:24px;color:var(--lampe)}
+.laden .zu{background:#0006;color:var(--tinte);box-shadow:none;font-size:20px;padding:0}
+.laden .sagt{margin:4px 0 10px;font-style:italic;opacity:.9}
+.waren{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.waren li{display:flex;align-items:center;gap:10px;background:#0004;border-radius:8px;padding:4px 6px 4px 10px}
+.waren li.jetzt{outline:2px solid var(--lampe)}
+.waren .name{flex:1;font-weight:800;display:flex;flex-direction:column;line-height:1.15}
+.waren .name small{font-weight:500;font-size:13px;opacity:.8}
+.waren button{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.waren .hast{font-weight:800;color:var(--lampe);padding:0 8px}
+.waren .alt{opacity:.6;padding:0 14px}
+.waren .fehlt{display:flex;flex-direction:column;align-items:flex-end;padding:0 6px;opacity:.75;font-weight:800;white-space:nowrap}
+.waren .fehlt small{font-weight:500;font-size:12px}
+.waren .fehlt span{display:flex;align-items:center;gap:6px}
+i.bild{position:relative;display:inline-block;width:24px;height:20px;border-radius:4px;border:1px solid #000a;transform:rotate(-8deg);flex:none}
+i.bild em{position:absolute;inset:4px 5px;border-radius:2px}
+i.hackenkopf{width:26px;height:10px;border-radius:2px 10px 2px 10px;border:1px solid #000a;flex:none}
+.laden .gross{width:100%;min-height:50px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.laden button:disabled{background:#7a6a55;color:#f6ecd9aa;box-shadow:none;cursor:default}
+.preise{margin:0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;opacity:.9}
+.preise span{display:flex;align-items:center;gap:5px;font-weight:800}
+@media (max-width:700px){
+  .muenzen{min-height:0;padding:3px 8px}
+  .muenzen b{font-size:19px}
+  .laden h2{font-size:21px}
+}

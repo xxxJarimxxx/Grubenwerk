@@ -7,8 +7,9 @@
 //   welt.js             Zufall mit Samen, Abschnitte, Blöcke lesen und setzen, Weltgenerator
 //   welt-zeichnen.js    Blöcke, Erze, Felswand und Abschnittsbilder zeichnen
 //   bergmann.js         der Bergmann: Laufen, Springen, Fallen, Zusammenstöße, Zeichnen
-//   graben.js           Spitzhacke: zuschlagen, Risse, Haltbarkeit, Härte, Krümel, Schleifstein
+//   graben.js           Spitzhacke: zuschlagen, Risse, Haltbarkeit, Härte, Krümel
 //   rucksack.js         Brocken, die in den Rucksack fliegen, Rucksack mit Plätzen, Glitzern der Erze
+//   dorf.js             das Dorf an der Oberfläche: Händler, Schmied, Münzen, Ladenfenster
 //   ansicht.js          Kamera, Himmel, Hauptzeichnung draw()
 //   anzeige.js          Tiefe, Hacke, Meldungen, Info, Legende
 //   steuerung.js        Maus, Finger, Mausrad, Tastatur, Knöpfe
@@ -47,11 +48,25 @@ const BERGMANN_FARBEN = {
   hose: '#5a4632', stiefel: '#2b211a', auge: '#2a1d14'
 };
 
-// ---------- Die Spitzhacke (zum Drehen!) ----------
-const HACKE_START_HALTBARKEIT = 10;   // so viele Blöcke hält die erste Hacke, dann ist sie stumpf
-const HACKE_START_STAERKE = 1;        // so viel Schaden macht ein Schlag (Stein hat 3 Lebenspunkte)
-const HACKE_START_STUFE = 1;          // Blöcke mit höherer Härte schafft sie nicht
+// ---------- Die Spitzhacken (zum Drehen!) ----------
+// stufe:       Blöcke mit höherer Härte schafft sie nicht
+// staerke:     so viel Schaden macht ein Schlag (Stein hat 3 Lebenspunkte, Eisen 6)
+// haltbarkeit: so viele Blöcke hält sie, dann ist sie stumpf und muss zum Schmied
+// preis:       so viele Münzen will der Schmied dafür
+// kopf:        Farbe des Hackenkopfs
+// Eine neue Hacke = eine neue Zeile. Mehr muss man nicht ändern.
+const HACKEN = [
+  { name: 'Alte Hacke',  stufe: 1, staerke: 1, haltbarkeit: 10, preis: 0,   kopf: '#9aa1a6' },
+  { name: 'Kupferhacke', stufe: 2, staerke: 2, haltbarkeit: 20, preis: 25,  kopf: '#e07a3c' },
+  { name: 'Zinnhacke',   stufe: 2, staerke: 3, haltbarkeit: 30, preis: 80,  kopf: '#cfe0ea' },
+  { name: 'Eisenhacke',  stufe: 3, staerke: 4, haltbarkeit: 45, preis: 200, kopf: '#5d6166' }
+];
 const SCHLAG_PAUSE = 0.28;            // Sekunden zwischen zwei Schlägen
+
+// ---------- Das Dorf an der Oberfläche (zum Drehen!) ----------
+const HAUS_BREITE = 5;                // so viele Blöcke breit ist ein Haus
+const HAENDLER_SPALTE = 13;           // hier fängt das Haus des Händlers an (links vom Mineneingang)
+const SCHMIED_SPALTE = 30;            // hier fängt die Schmiede an (rechts vom Mineneingang)
 
 // ---------- Blockarten ----------
 // farbe:    Grundfarbe des Blocks (null = unsichtbar)
@@ -60,7 +75,7 @@ const SCHLAG_PAUSE = 0.28;            // Sekunden zwischen zwei Schlägen
 // wert:     so viele Münzen bringt er beim Händler (ab Abend 5)
 // fest:     kann man hindurchlaufen? (ab Abend 2)
 // fund:     wie oft der Block einen Brocken für den Rucksack fallen lässt (1 = immer, 0.3 = 30 %)
-const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8;
+const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8, FUNDAMENT = 9;
 const BLOECKE = [
   { name: 'Luft',     farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,  fest: false, fund: 0   },
   { name: 'Erde',     farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,  fest: true,  fund: 0   },
@@ -70,7 +85,8 @@ const BLOECKE = [
   { name: 'Zinn',     farbe: '#7d7b78', sprenkel: '#cfe0ea', haerte: 1,  wert: 9,  fest: true,  fund: 1   },
   { name: 'Gras',     farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,  fest: true,  fund: 0   },
   { name: 'Felswand', farbe: '#3d3532', sprenkel: null,      haerte: 99, wert: 0,  fest: true,  fund: 0   },
-  { name: 'Eisen',    farbe: '#7d7b78', sprenkel: '#a4482c', haerte: 2,  wert: 15, fest: true,  fund: 1   }
+  { name: 'Eisen',    farbe: '#7d7b78', sprenkel: '#a4482c', haerte: 2,  wert: 15, fest: true,  fund: 1   },
+  { name: 'Fundament',farbe: '#8d8478', sprenkel: null,      haerte: 99, wert: 0,  fest: true,  fund: 0   }
 ];
 // Diese Blöcke stehen in der Legende oben in der Leiste
 const LEGENDE = [ERDE, STEIN, KOHLE, KUPFER, ZINN, EISEN];

@@ -131,7 +131,7 @@ function zeichneSpitzhacke(b, arm) {
   ctx.save();
   ctx.translate(arm, 20); ctx.rotate(winkel);
   ctx.fillStyle = '#8a5a32'; ctx.fillRect(-1.5, -17, 3, 19);   // Holzstiel
-  ctx.fillStyle = '#9aa1a6';                                  // Eisenkopf mit zwei Spitzen
+  ctx.fillStyle = HACKEN[hacke.nr].kopf;                      // Kopf mit zwei Spitzen, Farbe je nach Hacke
   ctx.beginPath(); ctx.moveTo(-9, -15); ctx.lineTo(0, -19); ctx.lineTo(10, -14); ctx.lineTo(0, -16); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#c9ced1'; ctx.fillRect(-2, -19, 4, 4);
   ctx.restore();

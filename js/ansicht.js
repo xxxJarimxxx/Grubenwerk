@@ -145,7 +145,7 @@ function draw(zeit) {
       ctx.fillRect(-4, wy, 4, unten - wy); ctx.fillRect(weltRechts, wy, 4, unten - wy);
     }
   }
-  if (oben < 8) { zeichneOberflaeche(links, rechts); zeichneSchleifstein(zeit); }
+  if (oben < 8) { zeichneOberflaeche(links, rechts); zeichneDorf(zeit); }
   zeichneTiefenmarken(oben, unten);
   zeichneGlitzern(links, rechts, oben, unten, zeit);
   zeichneRisse();

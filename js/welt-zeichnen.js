@@ -11,6 +11,7 @@ BLOECKE.forEach(b => { if (b.farbe) b.rgb = hexZuRgb(b.farbe); });
 function zeichneBlock(c, art, bx, by, x, y) {
   const b = BLOECKE[art];
   if (!b.farbe) return;                                     // Luft: nichts zeichnen
+  if (art === FUNDAMENT) { zeichneFundament(c, bx, by, x); return; }
   // Stein wird mit der Tiefe langsam dunkler
   const tiefe = art === ERDE || art === GRAS || art === FELSWAND ? 0 : Math.max(0, y);
   const f = (1 - Math.min(0.3, tiefe / 700)) * (0.95 + streu(x, y, 1) * 0.1);
@@ -34,6 +35,21 @@ function zeichneBlock(c, art, bx, by, x, y) {
 
   if (b.sprenkel) zeichneErz(c, b, bx, by, x, y);
   if (art === GRAS) zeichneGrasnarbe(c, bx, by, x);
+}
+
+// Fundament unter den Häusern: gemauerte Steine mit Mörtelfugen
+function zeichneFundament(c, bx, by, x) {
+  c.fillStyle = '#5b544c'; c.fillRect(bx, by, BLOCK, BLOCK);            // Mörtel
+  for (let reihe = 0; reihe < 3; reihe++) {
+    const versatz = (reihe + x) % 2 ? -8 : 0;
+    for (let sx = versatz; sx < BLOCK; sx += 16) {
+      const l = Math.max(bx, bx + sx + 1), r = Math.min(bx + BLOCK, bx + sx + 15);
+      const hell = 0.9 + streu(x * 7 + sx, reihe, 90) * 0.2;
+      c.fillStyle = rgbText(141 * hell, 132 * hell, 120 * hell);
+      c.fillRect(l, by + reihe * 11 + 1, r - l, 9);
+      c.fillStyle = 'rgba(255,255,255,0.15)'; c.fillRect(l, by + reihe * 11 + 1, r - l, 2);
+    }
+  }
 }
 
 // Erzkörnchen: kleine Klumpen mit Glanzpunkt und Schatten

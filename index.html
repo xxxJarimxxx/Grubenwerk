@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Grubenwerk – Glück auf!</title>
-<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 4: Ein kleiner Bergmann mit gelbem Helm und Spitzhacke hackt sich Block für Block durch Erde und Stein mit Kohle, Kupfer und Zinn; Blöcke bekommen Risse und zerbrechen, Brocken von Kohle, Kupfer, Zinn und Stein fliegen in einen Rucksack mit 8 Plätzen, Erze glitzern in der Wand, und nach 10 Blöcken ist die Hacke stumpf. Man steuert ihn mit Pfeiltasten oder runden Fingertasten, die Kamera folgt ihm, und eine Weltnummer erzeugt immer dieselbe Welt. Ein Grabe- und Bergbauspiel in der Seitenansicht im Stil klassischer Mining-Spiele.">
+<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 5: Ein kleiner Bergmann mit gelbem Helm hackt sich durch Erde und Stein mit Kohle, Kupfer, Zinn und Eisen; Brocken fliegen in einen Rucksack. Im Dorf an der Oberfläche kauft der Händler die Funde für Münzen, und der Schmied schärft die Hacke und verkauft Kupfer-, Zinn- und Eisenhacke. Man steuert ihn mit Pfeiltasten oder runden Fingertasten, die Kamera folgt ihm, und eine Weltnummer erzeugt immer dieselbe Welt. Ein Grabe- und Bergbauspiel in der Seitenansicht im Stil klassischer Mining-Spiele.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -14,6 +14,7 @@
 <div class="leiste">
   <h1>Grubenwerk <small>Glück auf!</small></h1>
   <div class="tiefe" id="tiefe" aria-live="polite"></div>
+  <div class="muenzen" id="muenzen" aria-live="polite"></div>
   <label class="samen">Welt Nr. <input id="samen" type="number" inputmode="numeric" min="1" max="999999999"></label>
   <button id="neueWelt" type="button">Neue Welt</button>
   <button id="zumBergmann" type="button">Zum Bergmann</button>
@@ -27,6 +28,8 @@
 <div class="meldung" id="meldung" role="status"></div>
 <div class="info" id="info"></div>
 <div class="rucksack" id="rucksack" aria-live="polite"></div>
+<button class="handeln" id="handeln" type="button" hidden></button>
+<div class="laden" id="laden" role="dialog" aria-labelledby="ladenTitel" hidden></div>
 <div class="fingertasten" aria-label="Steuerung">
   <button id="tLinks" type="button" aria-label="Nach links"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 5 10l8 7z"/></svg></button>
   <button id="tRechts" type="button" aria-label="Nach rechts"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l8 7-8 7z"/></svg></button>
@@ -40,6 +43,7 @@
 <script src="js/bergmann.js"></script>
 <script src="js/graben.js"></script>
 <script src="js/rucksack.js"></script>
+<script src="js/dorf.js"></script>
 <script src="js/ansicht.js"></script>
 <script src="js/anzeige.js"></script>
 <script src="js/steuerung.js"></script>

@@ -78,6 +78,8 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (SPIELTASTEN.includes(k)) { tasten.add(k); e.preventDefault(); }
   if (k === 'home') zumBergmann();
+  if (k === 'e') { if (offenerLaden) schliesseLaden(); else if (naheTuer) oeffneLaden(naheTuer); }
+  if (k === 'escape' && offenerLaden) schliesseLaden();
   if (k === '+') zoomeBei(W / 2, H / 2, 1.25);
   if (k === '-') zoomeBei(W / 2, H / 2, 0.8);
 });
@@ -122,16 +124,22 @@ function startNeueWelt(nr) {
   schaden.clear(); gegraben.length = 0;
   rucksack.fill(null); brocken.length = 0;
   zeigeRucksack();
-  hacke.haltbarkeit = hacke.maxHaltbarkeit;
-  zeigeHacke();
+  nimmHacke(0); zeigeHacke();
+  muenzen = 0; zeigeMuenzen();
+  schliesseLaden();
   zeigeInfo();
 }
-document.getElementById('neueWelt').onclick = () => startNeueWelt(1 + Math.floor(Math.random() * 99999));
+// Bei einer neuen Welt fängt alles von vorn an. Wer schon etwas erreicht hat, wird lieber gefragt.
+function neueWeltErlaubt() {
+  return (muenzen === 0 && hacke.nr === 0) ||
+    confirm('Neue Welt? Dann fängst du mit der Alten Hacke und 0 Münzen von vorn an.');
+}
+document.getElementById('neueWelt').onclick = () => { if (neueWeltErlaubt()) startNeueWelt(1 + Math.floor(Math.random() * 99999)); };
 document.getElementById('zumBergmann').onclick = zumBergmann;
 document.getElementById('zin').onclick = () => zoomeBei(W / 2, H / 2, 1.25);
 document.getElementById('zout').onclick = () => zoomeBei(W / 2, H / 2, 0.8);
 // Eigene Weltnummer eintippen: gleiche Nummer = gleiche Welt
 samenEl.addEventListener('change', () => {
   const nr = Math.floor(Number(samenEl.value));
-  if (nr >= 1 && nr <= 999999999) startNeueWelt(nr); else samenEl.value = samen;
+  if (nr >= 1 && nr <= 999999999 && neueWeltErlaubt()) startNeueWelt(nr); else samenEl.value = samen;
 });

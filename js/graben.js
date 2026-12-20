@@ -1,9 +1,15 @@
 // Grubenwerk – graben.js
-// Die Spitzhacke: Ziel suchen, zuschlagen, Risse, Krümel, Haltbarkeit, Härte und der Schleifstein.
+// Die Spitzhacke: Ziel suchen, zuschlagen, Risse, Krümel, Haltbarkeit und Härte.
 
-// Die Hacke des Bergmanns. stufe = so harte Blöcke schafft sie, staerke = so viel Schaden pro Schlag
-const hacke = { name: 'Alte Hacke', stufe: HACKE_START_STUFE, staerke: HACKE_START_STAERKE,
-  haltbarkeit: HACKE_START_HALTBARKEIT, maxHaltbarkeit: HACKE_START_HALTBARKEIT };
+// Die Hacke des Bergmanns. nr = welche Zeile aus HACKEN (daten.js) er gerade hat.
+const hacke = { nr: 0, name: '', stufe: 1, staerke: 1, haltbarkeit: 0, maxHaltbarkeit: 0 };
+// Eine Hacke aus der Tabelle in die Hand nehmen – frisch geschärft
+function nimmHacke(nr) {
+  const h = HACKEN[nr];
+  Object.assign(hacke, { nr, name: h.name, stufe: h.stufe, staerke: h.staerke,
+    haltbarkeit: h.haltbarkeit, maxHaltbarkeit: h.haltbarkeit });
+}
+nimmHacke(0);
 
 const schaden = new Map();      // "x,y" -> so viel Schaden hat dieser Block schon
 const gegraben = [];            // alle weggehackten Blöcke als [x, y] (für das Neuladen der Seite)
@@ -53,7 +59,6 @@ function aktualisiereGraben(dt, e) {
   }
   bewegeKrumen(dt);
   bewegeBrocken(dt);
-  pruefeSchleifstein();
 }
 
 // ---------- Ein Schlag mit der Hacke ----------
@@ -66,12 +71,14 @@ function schlage(x, y) {
   if (blockArt.haerte > hacke.stufe) {                     // zu hart: die Hacke prallt ab
     funken(mx, my, 8);
     schwebeText(mx, my - 10, 'Kling!', '#fff6b0');
-    meldung(art === FELSWAND ? 'Die Felswand ist unzerstörbar.' : 'Zu hart! Dafür brauchst du eine bessere Hacke.');
+    meldung(art === FELSWAND ? 'Die Felswand ist unzerstörbar.'
+      : art === FUNDAMENT ? 'Das Fundament trägt das Haus. Hier wird nicht gegraben!'
+      : 'Zu hart! Dafür brauchst du eine bessere Hacke vom Schmied.');
     return;
   }
   if (hacke.haltbarkeit <= 0) {                            // stumpf: kein Schaden mehr
     schwebeText(mx, my - 10, 'tock', '#d8cbb8');
-    meldung('Deine Hacke ist stumpf! Zurück nach oben zum Schleifstein.');
+    meldung('Deine Hacke ist stumpf! Zurück nach oben zum Schmied.');
     return;
   }
   const schluessel = x + ',' + y;
@@ -86,32 +93,8 @@ function schlage(x, y) {
   krumelWolke(mx, my, blockArt, 14);
   hacke.haltbarkeit--;
   zeigeHacke();
-  if (hacke.haltbarkeit === 0) meldung('Deine Hacke ist stumpf! Zurück nach oben zum Schleifstein.');
+  if (hacke.haltbarkeit === 0) meldung('Deine Hacke ist stumpf! Zurück nach oben zum Schmied.');
   else if (hacke.haltbarkeit === 3) meldung('Vorsicht: Die Hacke hält nur noch 3 Blöcke.', true);
-}
-
-// ---------- Schleifstein an der Oberfläche ----------
-// Bis es einen Schmied gibt (Abend 5), schärft der Schleifstein neben dem Schild die Hacke.
-const SCHLEIFSTEIN_SPALTE = 19;
-function pruefeSchleifstein() {
-  const b = bergmann, mitte = (b.x + BERGMANN_BREITE / 2) / BLOCK;
-  if (hacke.haltbarkeit < hacke.maxHaltbarkeit && b.amBoden && b.y < 0 && Math.abs(mitte - SCHLEIFSTEIN_SPALTE - 0.5) < 1.2) {
-    hacke.haltbarkeit = hacke.maxHaltbarkeit;
-    funken(SCHLEIFSTEIN_SPALTE * BLOCK + 16, -22, 12);
-    meldung('Hacke geschärft! Glück auf!', true);
-    zeigeHacke();
-  }
-}
-function zeichneSchleifstein(zeit) {
-  const x = SCHLEIFSTEIN_SPALTE * BLOCK + 16, y = -20;
-  ctx.fillStyle = '#5a3a22';                               // Holzgestell
-  ctx.fillRect(x - 15, -6, 4, 6); ctx.fillRect(x + 11, -6, 4, 6); ctx.fillRect(x - 15, -8, 30, 4);
-  ctx.save(); ctx.translate(x, y); ctx.rotate(zeit * 2);   // der Stein dreht sich
-  ctx.fillStyle = '#b9b2a6'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#8a8378'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#8a8378'; ctx.fillRect(-1, -11, 2, 22);
-  ctx.restore();
-  ctx.fillStyle = '#4a2e18'; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill();
 }
 
 // ---------- Risse in angeschlagenen Blöcken ----------
