@@ -6,6 +6,7 @@
 //   daten.js            Einstellungen, Blockarten, Spielzustand (diese Datei)
 //   welt.js             Zufall mit Samen, Abschnitte, Blöcke lesen und setzen, Weltgenerator
 //   welt-zeichnen.js    Blöcke, Erze, Felswand und Abschnittsbilder zeichnen
+//   bergmann.js         der Bergmann: Laufen, Springen, Fallen, Zusammenstöße, Zeichnen
 //   ansicht.js          Kamera, Himmel, Hauptzeichnung draw(), Anzeigen
 //   steuerung.js        Maus, Finger, Mausrad, Tastatur, Knöpfe
 //   start.js            Spielschleife und Start
@@ -26,7 +27,20 @@ const ERZ_ANTEIL = {           // wie oft ein Steinblock ein Erz ist (0.04 = 4 %
   zinn: 0.02
 };
 const ZINN_AB = 20;            // Zinn gibt es erst ab dieser Tiefe (Meter)
+const MULDEN = 4;              // so viele kleine Mulden hat die Wiese
 const MIN_ZOOM = 0.25, MAX_ZOOM = 3;
+
+// ---------- Der Bergmann (zum Drehen!) ----------
+const SCHWERKRAFT = 1800;      // so stark zieht es nach unten (Pixel pro Sekunde²)
+const MAX_FALLTEMPO = 900;     // schneller fällt er nicht (Pixel pro Sekunde)
+const LAUF_TEMPO = 150;        // so schnell läuft er (Pixel pro Sekunde)
+const SPRUNG_KRAFT = 400;      // so kräftig springt er ab – reicht für gut einen Block
+const BERGMANN_BREITE = 20, BERGMANN_HOEHE = 30;   // passt durch einen Gang, der einen Block hoch ist
+const START_SPALTE = 24;       // hier steht er zu Beginn
+const BERGMANN_FARBEN = {
+  helm: '#f2c230', lampe: '#fff6b0', haut: '#f1c39b', hemd: '#3f6fb0',
+  hose: '#5a4632', stiefel: '#2b211a', auge: '#2a1d14'
+};
 
 // ---------- Blockarten ----------
 // farbe:    Grundfarbe des Blocks (null = unsichtbar)

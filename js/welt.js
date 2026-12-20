@@ -45,8 +45,22 @@ function erdGrenze(x) {
   return ERDE_DICKE + (r < 0.3 ? 1 : 0) + (r < 0.08 ? 1 : 0);
 }
 
+// Kleine Mulden in der Wiese: hier liegt die Grasnarbe 1 oder 2 Blöcke tiefer.
+// Neben der Startspalte gibt es keine, damit der Bergmann auf festem Boden beginnt.
+function muldenTiefe(x) {
+  for (let i = 0; i < MULDEN; i++) {
+    const mitte = 3 + Math.floor(streu(i, 0, 200) * (WELT_BREITE - 6));
+    if (Math.abs(mitte - START_SPALTE) < 4) continue;
+    const breite = 1 + Math.floor(streu(i, 1, 201) * 2);
+    if (Math.abs(x - mitte) <= breite - 1) return 1 + Math.floor(streu(i, 2, 202) * 2);
+  }
+  return 0;
+}
+
 function waehleBlock(x, y, zufall) {
-  if (y === 0) return GRAS;
+  const mulde = muldenTiefe(x);
+  if (y < mulde) return LUFT;
+  if (y === mulde) return GRAS;
   if (y <= erdGrenze(x)) return ERDE;
   const r = zufall();
   if (r < ERZ_ANTEIL.kohle) return KOHLE;

@@ -5,17 +5,28 @@
 // cam.x / cam.y = der Weltpunkt (in Pixeln), der in der Bildmitte liegt
 const cam = { x: WELT_BREITE * BLOCK / 2, y: 4 * BLOCK, zoom: 1 };
 let W = 0, H = 0, dpr = 1;
-let tiefsterBlick = 0;         // Rekord: so tief haben wir schon geschaut (Meter)
+let rekord = 0;               // so tief war der Bergmann schon (Meter)
+let freieSicht = 0;           // Sekunden, in denen die Kamera nach dem Ziehen frei bleibt
 
 function resize() {
   dpr = window.devicePixelRatio || 1;
   W = canvas.clientWidth; H = canvas.clientHeight;
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
 }
+// Kamera auf den Bergmann richten, nah genug, dass man ihn gut sieht
 function kameraStart() {
-  cam.zoom = Math.min(1.2, Math.max(0.5, W / ((WELT_BREITE + 9) * BLOCK)));   // links etwas Felswand mit Tiefenmarken
-  cam.x = (WELT_BREITE - 2) * BLOCK / 2;
-  cam.y = -BLOCK * 2 + H * 0.15 / cam.zoom;   // Grasnarbe etwas oberhalb der Mitte
+  cam.zoom = Math.min(1.6, Math.max(1, W / (24 * BLOCK)));
+  freieSicht = 0;
+  cam.x = bergmann.x + BERGMANN_BREITE / 2;
+  cam.y = bergmann.y + BERGMANN_HOEHE / 2;
+}
+// Die Kamera folgt dem Bergmann weich, statt zu springen
+function kameraFolgen(dt) {
+  if (freieSicht > 0) { freieSicht -= dt; return; }
+  const k = Math.min(1, dt * 6);
+  cam.x += (bergmann.x + BERGMANN_BREITE / 2 - cam.x) * k;
+  cam.y += (bergmann.y + BERGMANN_HOEHE / 2 - cam.y) * k;
+  kameraBegrenzen();
 }
 function kameraBegrenzen() {
   cam.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, cam.zoom));
@@ -40,6 +51,8 @@ function zeichneHimmel(links, rechts, oben, zeit) {
   ctx.fillRect(links, Math.min(oben, himmelOben), rechts - links, Math.max(0, himmelOben - oben));
   ctx.fillStyle = verlauf;
   ctx.fillRect(links, himmelOben, rechts - links, -himmelOben);
+  ctx.fillStyle = '#e4f3e8';                                  // Himmel auch hinter den Mulden
+  ctx.fillRect(links, 0, rechts - links, 3 * BLOCK);
 
   // Sonne
   const sx = WELT_BREITE * BLOCK * 0.8, sy = himmelOben * 0.68;
@@ -62,12 +75,12 @@ function zeichneHimmel(links, rechts, oben, zeit) {
 }
 function zeichneHuegel(links, rechts, welle, hoehe, grund, farbe, k) {
   ctx.fillStyle = farbe;
-  ctx.beginPath(); ctx.moveTo(links, 0);
+  ctx.beginPath(); ctx.moveTo(links, 3 * BLOCK);
   for (let x = links; x <= rechts + 16; x += 16) {
     const h = grund + hoehe * (0.5 + 0.3 * Math.sin(x * welle + samen * k) + 0.2 * Math.sin(x * welle * 2.7 + k));
     ctx.lineTo(x, -h);
   }
-  ctx.lineTo(rechts + 16, 0); ctx.closePath(); ctx.fill();
+  ctx.lineTo(rechts + 16, 3 * BLOCK); ctx.lineTo(links, 3 * BLOCK); ctx.closePath(); ctx.fill();
 }
 function zeichneWolke(x, y, g) {
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
@@ -82,6 +95,7 @@ function zeichneWolke(x, y, g) {
 function zeichneOberflaeche(links, rechts) {
   ctx.fillStyle = '#5ea03e';
   for (let x = Math.floor(links / 6) * 6; x < rechts; x += 6) {
+    if (holeBlock(Math.floor(x / BLOCK), 0) !== GRAS && x >= 0 && x < WELT_BREITE * BLOCK) continue;   // keine Halme über Mulden
     const h = 2 + streu(x, 7, 400) * 6;
     ctx.fillRect(x, -h, 2, h);
   }
@@ -106,7 +120,7 @@ function draw(zeit) {
   const links = lo.x - BLOCK, rechts = ru.x + BLOCK, oben = lo.y - BLOCK, unten = ru.y + BLOCK;
   const weltRechts = WELT_BREITE * BLOCK;
 
-  if (oben < 0) { zeichneHimmel(links, rechts, oben, zeit); }
+  if (oben < 3 * BLOCK) zeichneHimmel(links, rechts, oben, zeit);
 
   // Die Abschnitte, die gerade zu sehen sind
   const hoeheAbschnitt = ABSCHNITT_HOEHE * BLOCK;
@@ -133,6 +147,7 @@ function draw(zeit) {
   }
   if (oben < 8) zeichneOberflaeche(links, rechts);
   zeichneTiefenmarken(oben, unten);
+  zeichneBergmann(bergmann);
   if (zeiger) zeichneZeiger();
   zeigeTiefe();
 }
@@ -162,11 +177,11 @@ const tiefeEl = document.getElementById('tiefe');
 const infoEl = document.getElementById('info');
 let letzteTiefe = -1;
 function zeigeTiefe() {
-  const m = Math.max(0, Math.floor(cam.y / BLOCK));
+  const m = bergmannTiefe();
   if (m === letzteTiefe) return;
   letzteTiefe = m;
-  tiefsterBlick = Math.max(tiefsterBlick, m);
-  tiefeEl.innerHTML = `<b>${m} m</b> <small>tiefster Blick ${tiefsterBlick} m</small>`;
+  rekord = Math.max(rekord, m);
+  tiefeEl.innerHTML = `<b>${m} m</b> <small>Rekord ${rekord} m</small>`;
 }
 function zeigeInfo() {
   let text = `Welt Nr. ${samen} · ${abschnitte.size} Abschnitte erzeugt`;

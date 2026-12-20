@@ -12,3 +12,4 @@ Zum Spielen `index.html` im Browser öffnen. Es wird nichts installiert.
 
 ## Stand
 - Abend 1: Welt aus Blöcken in Abschnitten von 32 Zeilen, die erst beim Hinschauen entstehen; Zufall mit Samen (gleiche Weltnummer = gleiche Welt); Gras, Erde, Stein, Kohle, Kupfer, Zinn ab 20 m; Felswand links und rechts mit Tiefenmarken; Himmel mit Sonne, Hügeln und Wolken; Kamera mit Ziehen, Mausrad, zwei Fingern und Pfeiltasten; Tiefenanzeige mit tiefstem Blick; Block unter Maus oder Finger wird angezeigt
+- Abend 2: Bergmann mit gelbem Helm und Grubenlampe; Laufen, Springen, Schwerkraft, Zusammenstöße mit Blöcken (erst waagerecht, dann senkrecht); kleine Mulden in der Wiese; Kamera folgt weich, nach dem Ziehen 3 Sekunden freie Sicht; Pfeiltasten, A/D, W oder Leertaste; runde Fingertasten auf dem Handy; Tiefe und Rekord des Bergmanns in der Leiste

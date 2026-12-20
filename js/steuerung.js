@@ -1,5 +1,5 @@
 // Grubenwerk – steuerung.js
-// Maus, Finger, Mausrad, Tastatur und die Knöpfe in der Leiste.
+// Maus, Finger, Mausrad, Tastatur, Fingertasten und die Knöpfe in der Leiste.
 
 // ---------- Ziehen mit Maus oder Finger, Zoomen mit zwei Fingern ----------
 const finger = new Map();
@@ -32,6 +32,7 @@ canvas.addEventListener('pointermove', e => {
   finger.set(e.pointerId, p);
   if (tippGueltig && Math.hypot(p.x - tippStart.x, p.y - tippStart.y) > 8) tippGueltig = false;
   if (finger.size === 1) {
+    freieSicht = 3;                                       // nach dem Ziehen 3 Sekunden frei umsehen
     cam.x -= (p.x - vorher.x) / cam.zoom; cam.y -= (p.y - vorher.y) / cam.zoom;
     kameraBegrenzen();
   } else if (finger.size === 2) {
@@ -57,48 +58,61 @@ canvas.addEventListener('wheel', e => {
   const p = lage(e);
   if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) * 2) zoomeBei(p.x, p.y, Math.exp(-e.deltaY * 0.01));
   else if (e.shiftKey) zoomeBei(p.x, p.y, Math.exp(-e.deltaY * 0.0015));
-  else { cam.y += e.deltaY / cam.zoom; kameraBegrenzen(); }      // Mausrad: nach unten und oben
+  else { freieSicht = 3; cam.y += e.deltaY / cam.zoom; kameraBegrenzen(); }   // Mausrad: umsehen
 }, { passive: false });
 
-// ---------- Tastatur: Pfeiltasten oder WASD schieben die Kamera ----------
+// ---------- Tastatur: Pfeiltasten oder A/D laufen, W, Pfeil hoch oder Leertaste springen ----------
 const tasten = new Set();
+const SPIELTASTEN = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '];
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
-  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { tasten.add(k); e.preventDefault(); }
-  if (k === 'pagedown') { cam.y += H / cam.zoom * 0.8; kameraBegrenzen(); }
-  if (k === 'pageup') { cam.y -= H / cam.zoom * 0.8; kameraBegrenzen(); }
-  if (k === 'home') zurOberflaeche();
+  if (SPIELTASTEN.includes(k)) { tasten.add(k); e.preventDefault(); }
+  if (k === 'home') zumBergmann();
   if (k === '+') zoomeBei(W / 2, H / 2, 1.25);
   if (k === '-') zoomeBei(W / 2, H / 2, 0.8);
 });
 addEventListener('keyup', e => tasten.delete(e.key.toLowerCase()));
-addEventListener('blur', () => tasten.clear());
+addEventListener('blur', () => { tasten.clear(); fingerTasten.clear(); });
 
-const KAMERA_TEMPO = 700;   // Pixel pro Sekunde (bei Zoom 1)
-function bewegeKamera(dt) {
-  let dx = 0, dy = 0;
-  if (tasten.has('arrowleft') || tasten.has('a')) dx -= 1;
-  if (tasten.has('arrowright') || tasten.has('d')) dx += 1;
-  if (tasten.has('arrowup') || tasten.has('w')) dy -= 1;
-  if (tasten.has('arrowdown') || tasten.has('s')) dy += 1;
-  if (!dx && !dy) return;
-  cam.x += dx * KAMERA_TEMPO * dt / cam.zoom;
-  cam.y += dy * KAMERA_TEMPO * dt / cam.zoom;
-  kameraBegrenzen();
+// ---------- Fingertasten auf dem Handy ----------
+// Solange ein Finger auf der Taste liegt, ist sie gedrückt.
+const fingerTasten = new Set();
+for (const [id, name] of [['tLinks', 'links'], ['tRechts', 'rechts'], ['tSprung', 'sprung']]) {
+  const knopf = document.getElementById(id);
+  const los = e => { e.preventDefault(); knopf.setPointerCapture(e.pointerId); fingerTasten.add(name); knopf.classList.add('an'); };
+  const aus = () => { fingerTasten.delete(name); knopf.classList.remove('an'); };
+  knopf.addEventListener('pointerdown', los);
+  knopf.addEventListener('pointerup', aus);
+  knopf.addEventListener('pointercancel', aus);
+  knopf.addEventListener('contextmenu', e => e.preventDefault());
+}
+// Wer den Bildschirm mit dem Finger berührt, bekommt die Fingertasten angezeigt
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') document.body.classList.add('finger'); }, true);
+
+// Was der Spieler gerade will: laufen (-1, 0, 1) und springen
+function eingabe() {
+  const links = tasten.has('arrowleft') || tasten.has('a') || fingerTasten.has('links');
+  const rechts = tasten.has('arrowright') || tasten.has('d') || fingerTasten.has('rechts');
+  const springen = tasten.has('arrowup') || tasten.has('w') || tasten.has(' ') || fingerTasten.has('sprung');
+  const richtung = (rechts ? 1 : 0) - (links ? 1 : 0);
+  if (richtung || springen) freieSicht = 0;              // wer läuft, will den Bergmann sehen
+  return { richtung, springen };
 }
 
 // ---------- Knöpfe ----------
 const samenEl = document.getElementById('samen');
-function zurOberflaeche() { kameraStart(); kameraBegrenzen(); }
+function zumBergmann() { kameraStart(); kameraBegrenzen(); }
 function startNeueWelt(nr) {
   neueWelt(nr);
   samenEl.value = nr;
-  tiefsterBlick = 0; letzteTiefe = -1;
+  bergmannStart();
+  zumBergmann();
+  rekord = 0; letzteTiefe = -1;
   zeigeInfo();
 }
 document.getElementById('neueWelt').onclick = () => startNeueWelt(1 + Math.floor(Math.random() * 99999));
-document.getElementById('oben').onclick = zurOberflaeche;
+document.getElementById('zumBergmann').onclick = zumBergmann;
 document.getElementById('zin').onclick = () => zoomeBei(W / 2, H / 2, 1.25);
 document.getElementById('zout').onclick = () => zoomeBei(W / 2, H / 2, 0.8);
 // Eigene Weltnummer eintippen: gleiche Nummer = gleiche Welt

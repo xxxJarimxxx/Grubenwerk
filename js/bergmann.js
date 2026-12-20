@@ -1,0 +1,109 @@
+// Grubenwerk – bergmann.js
+// Der Bergmann: Laufen, Springen, Schwerkraft, Zusammenstöße mit Blöcken und wie er aussieht.
+
+// x / y = linke obere Ecke seines Kastens in Pixeln, vx / vy = Geschwindigkeit
+// blick = 1 schaut nach rechts, -1 nach links; schritt zählt für die Beine beim Laufen
+const bergmann = { x: 0, y: 0, vx: 0, vy: 0, blick: 1, amBoden: false, schritt: 0 };
+
+function bergmannStart() {
+  bergmann.x = START_SPALTE * BLOCK + (BLOCK - BERGMANN_BREITE) / 2;
+  bergmann.y = -BERGMANN_HOEHE - 0.01;              // steht auf der Grasnarbe
+  bergmann.vx = 0; bergmann.vy = 0; bergmann.blick = 1;
+}
+
+// In welcher Tiefe stehen seine Füße? (0 = auf der Grasnarbe)
+const bergmannTiefe = () => Math.max(0, Math.floor((bergmann.y + BERGMANN_HOEHE + 1) / BLOCK));
+
+// ---------- Zusammenstöße ----------
+const istFest = (x, y) => BLOECKE[holeBlock(x, y)].fest;
+
+// Steckt der Kasten des Bergmanns in einem festen Block?
+function stoesstAn(b) {
+  const x0 = Math.floor(b.x / BLOCK), x1 = Math.floor((b.x + BERGMANN_BREITE - 0.001) / BLOCK);
+  const y0 = Math.floor(b.y / BLOCK), y1 = Math.floor((b.y + BERGMANN_HOEHE - 0.001) / BLOCK);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (istFest(x, y)) return true;
+  return false;
+}
+
+// ---------- Bewegen ----------
+// eingabe.richtung: -1 links, 0 stehen, 1 rechts;  eingabe.springen: true/false
+function bewegeBergmann(b, dt, eingabe) {
+  // sanft anlaufen und abbremsen (in der Luft etwas träger)
+  const ziel = eingabe.richtung * LAUF_TEMPO;
+  b.vx += (ziel - b.vx) * Math.min(1, dt * (b.amBoden ? 14 : 6));
+  if (eingabe.richtung) b.blick = eingabe.richtung;
+  if (eingabe.springen && b.amBoden) { b.vy = -SPRUNG_KRAFT; b.amBoden = false; }
+  b.vy = Math.min(b.vy + SCHWERKRAFT * dt, MAX_FALLTEMPO);
+
+  // In kleinen Schritten bewegen, damit er bei hohem Tempo nicht durch einen Block rutscht
+  const schritte = Math.max(1, Math.ceil(Math.max(Math.abs(b.vx), Math.abs(b.vy)) * dt / 10));
+  const t = dt / schritte;
+  b.amBoden = false;
+  for (let i = 0; i < schritte; i++) {
+    // erst waagerecht ...
+    b.x += b.vx * t;
+    if (stoesstAn(b)) {
+      if (b.vx > 0) b.x = Math.floor((b.x + BERGMANN_BREITE) / BLOCK) * BLOCK - BERGMANN_BREITE - 0.01;
+      else b.x = (Math.floor(b.x / BLOCK) + 1) * BLOCK + 0.01;
+      b.vx = 0;
+    }
+    // ... dann senkrecht. So bleibt er nie in einer Wand stecken.
+    b.y += b.vy * t;
+    if (stoesstAn(b)) {
+      if (b.vy > 0) { b.y = Math.floor((b.y + BERGMANN_HOEHE) / BLOCK) * BLOCK - BERGMANN_HOEHE - 0.01; b.amBoden = true; }
+      else b.y = (Math.floor(b.y / BLOCK) + 1) * BLOCK + 0.01;
+      b.vy = 0;
+    }
+  }
+  // Prüfen, ob direkt unter den Füßen Boden ist (auch wenn er gerade still steht)
+  if (!b.amBoden) {
+    b.y += 1; b.amBoden = stoesstAn(b); b.y -= 1;
+  }
+  // Beine bewegen sich nur, wenn er auf dem Boden läuft
+  if (b.amBoden && Math.abs(b.vx) > 10) b.schritt += Math.abs(b.vx) * dt * 0.09;
+  else b.schritt = 0;
+}
+
+// ---------- Zeichnen ----------
+// Der Bergmann wird aus einfachen Formen gemalt. Die Farben stehen in daten.js.
+function zeichneBergmann(b) {
+  const f = BERGMANN_FARBEN;
+  const bein = Math.sin(b.schritt) * 3.5;               // Beine pendeln beim Laufen
+  const wippen = Math.abs(Math.sin(b.schritt)) * 1;      // Körper wippt ein wenig
+  ctx.save();
+  ctx.translate(b.x + BERGMANN_BREITE / 2, b.y - wippen);
+  ctx.scale(b.blick, 1);                                 // nach links schauen = gespiegelt malen
+
+  // Lichtschein der Helmlampe
+  const schein = ctx.createRadialGradient(10, 5, 1, 10, 5, 26);
+  schein.addColorStop(0, 'rgba(255,240,160,0.55)'); schein.addColorStop(1, 'rgba(255,240,160,0)');
+  ctx.fillStyle = schein; ctx.fillRect(-4, -20, 44, 50);
+
+  // Beine und Stiefel (hinteres Bein etwas dunkler)
+  ctx.fillStyle = '#463627'; ctx.fillRect(-4 - bein, 20, 4, 7);
+  ctx.fillStyle = f.stiefel; ctx.fillRect(-5 - bein, 26, 6, 4 + wippen);
+  ctx.fillStyle = f.hose; ctx.fillRect(0 + bein, 20, 4, 7);
+  ctx.fillStyle = f.stiefel; ctx.fillRect(0 + bein, 26, 6, 4 + wippen);
+
+  // Körper mit Hosenträgern und Gürtel
+  ctx.fillStyle = f.hemd; ctx.fillRect(-6, 12, 12, 10);
+  ctx.fillStyle = f.hose; ctx.fillRect(-6, 18, 12, 4);
+  ctx.fillRect(-4, 12, 2, 6); ctx.fillRect(2, 12, 2, 6);
+
+  // Arm, der beim Laufen gegen das Bein schwingt
+  ctx.fillStyle = '#335c94'; ctx.fillRect(-2 - bein * 0.8, 13, 4, 7);
+  ctx.fillStyle = f.haut; ctx.fillRect(-2 - bein * 0.8, 19, 4, 3);
+
+  // Kopf mit Auge und Nase
+  ctx.fillStyle = f.haut; ctx.fillRect(-5, 4, 10, 9);
+  ctx.fillStyle = f.auge; ctx.fillRect(2, 7, 2, 2);
+  ctx.fillStyle = '#d99c75'; ctx.fillRect(5, 8, 2, 2);
+
+  // Helm mit Krempe und Lampe
+  ctx.fillStyle = f.helm;
+  ctx.beginPath(); ctx.arc(0, 5, 6.5, Math.PI, 0); ctx.fill();
+  ctx.fillRect(-8, 4, 16, 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(-8, 5, 16, 1);
+  ctx.fillStyle = f.lampe; ctx.fillRect(4, 0, 3, 3);
+  ctx.restore();
+}
