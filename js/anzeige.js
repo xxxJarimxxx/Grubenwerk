@@ -26,17 +26,37 @@ function zeigeHacke() {
   hackeEl.innerHTML = `<div class="kopf"><b>${hacke.name}</b> <small>Stufe ${hacke.stufe}</small></div>
     <div class="kaestchen" aria-label="Haltbarkeit ${voll} von ${max} Blöcken">${kaestchen}</div>
     <small>${stumpf ? 'Stumpf! Ab zum Schmied an der Oberfläche.' : `hält noch ${voll} ${voll === 1 ? 'Block' : 'Blöcke'}`}</small>
-    ${(stumpf || rucksackVoll()) && bergmannTiefe() > 0 ? '<button type="button" id="seil">Seil hochziehen</button>' : ''}`;
+    ${(stumpf || rucksackVoll()) && bergmannTiefe() > 0 ? seilKnopf() : ''}`;
   const seil = document.getElementById('seil');
-  if (seil) seil.onclick = seilHochziehen;
+  if (seil) seil.onclick = seilGedrueckt;
 }
-// Notausgang, solange es keine Leitern gibt: die Kumpel ziehen den Bergmann am Seil hoch
-// (wenn die Hacke stumpf oder der Rucksack voll ist)
+// Notausgang: die Kumpel ziehen den Bergmann am Seil hoch (wenn die Hacke stumpf oder der Rucksack voll ist).
+// Aber der Rucksack ist zu schwer für das Seil und bleibt unten – alle Funde sind weg!
+// Darum muss man zweimal drücken: erst fragt der Knopf nach, dann geht es hoch.
+let seilFrageBis = 0;                                    // bis zu dieser Zeit wartet der Knopf auf „Ja“
+function seilKnopf() {
+  const voll = rucksack.some(Boolean);
+  if (performance.now() < seilFrageBis) {
+    return `<button type="button" id="seil" class="seilFrage">${voll ? 'Wirklich? Dein Rucksack bleibt unten!' : 'Wirklich hochziehen?'}</button>`;
+  }
+  return `<button type="button" id="seil">Seil hochziehen${voll ? '<small>Rucksack bleibt unten</small>' : ''}</button>`;
+}
+function seilGedrueckt() {
+  if (performance.now() < seilFrageBis) return seilHochziehen();
+  seilFrageBis = performance.now() + 4000;              // 4 Sekunden Zeit zum Bestätigen
+  zeigeHacke();
+  setTimeout(zeigeHacke, 4050);                          // danach wieder normaler Knopf
+}
 function seilHochziehen() {
+  seilFrageBis = 0;
+  const hatteFunde = rucksack.some(Boolean);
+  rucksack.fill(null); brocken.length = 0;               // der Rucksack ist weg
+  zeigeRucksack();
   bergmannStart();
   zumBergmann();
-  meldung(hacke.haltbarkeit === 0 ? 'Hochgezogen! Der Schmied rechts schärft deine Hacke.'
-    : 'Hochgezogen! Der Händler links kauft deine Funde.', true);
+  if (hatteFunde) meldung('Hochgezogen! Aber dein Rucksack ist unten geblieben – alle Funde sind weg.');
+  else meldung(hacke.haltbarkeit === 0 ? 'Hochgezogen! Der Schmied rechts schärft deine Hacke.'
+    : 'Hochgezogen! Glück auf!', true);
   zeigeHacke();
 }
 
