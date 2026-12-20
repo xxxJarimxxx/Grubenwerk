@@ -50,7 +50,10 @@ canvas.addEventListener('pointermove', e => {
   }
 });
 function fingerWeg(e) {
-  if (tippGueltig && finger.size === 1) { const p = lage(e); zeigerAuf(p.x, p.y); }   // Antippen: Block anzeigen
+  if (tippGueltig && finger.size === 1) {               // Antippen: Leiter setzen oder Block anzeigen
+    const p = lage(e), z = blockBei(p.x, p.y);
+    if (!tippeZumBauen(z.x, z.y)) zeigerAuf(p.x, p.y);
+  }
   finger.delete(e.pointerId);
   tippZiel = null;
   if (finger.size < 2) pinchAbstand = 0;
@@ -80,6 +83,7 @@ addEventListener('keydown', e => {
   if (k === 'home') zumBergmann();
   if (k === 'e') { if (offenerLaden) schliesseLaden(); else if (naheTuer) oeffneLaden(naheTuer); }
   if (k === 'escape' && offenerLaden) schliesseLaden();
+  if (k === 'l' && !e.repeat) leiterAmBergmann();
   if (k === '+') zoomeBei(W / 2, H / 2, 1.25);
   if (k === '-') zoomeBei(W / 2, H / 2, 0.8);
 });
@@ -126,6 +130,7 @@ function startNeueWelt(nr) {
   zeigeRucksack();
   nimmHacke(0); zeigeHacke();
   muenzen = 0; zeigeMuenzen();
+  leitern = 0; gesetzteLeitern.clear(); zeigeBaumenue();
   schliesseLaden();
   zeigeInfo();
 }

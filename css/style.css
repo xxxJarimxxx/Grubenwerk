@@ -182,3 +182,47 @@ i.hackenkopf{width:26px;height:10px;border-radius:2px 10px 2px 10px;border:1px s
   .muenzen b{font-size:19px}
   .laden h2{font-size:21px}
 }
+
+/* Leitern im Schmied-Fenster */
+.laden h3{margin:6px 0 6px;font-size:18px;color:var(--lampe);display:flex;align-items:baseline;gap:8px}
+.laden h3 small{font-size:13px;color:var(--tinte);opacity:.75;font-weight:600}
+svg.leiterbild{width:20px;height:24px;fill:#c08a4e;flex:none}
+
+/* Baumenü unten rechts: einklappbar, Leiter mit Anzahl */
+.baumenue{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 58px);bottom:max(12px,env(safe-area-inset-bottom));
+  background:linear-gradient(var(--holz2),var(--holz));border-radius:10px;padding:6px;box-shadow:0 2px 10px #0008;
+  display:flex;flex-direction:column;gap:6px;width:132px}
+.bauKopf{background:#0005;color:var(--tinte);box-shadow:none;min-height:32px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.bauKopf::after{content:"▾";font-size:12px}
+.baumenue.zu .bauKopf::after{content:"▸"}
+.baumenue.zu .bauTeile{display:none}
+.bauTeil{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 8px;width:100%;padding:6px 8px;text-align:left}
+.bauTeil svg{width:20px;height:24px;fill:var(--holz);grid-row:span 2}
+.bauTeil b{font-size:18px}
+.bauTeil small{grid-column:2 / span 2;font-size:11px;font-weight:600;opacity:.7}
+.baumenue.leer .bauTeil{background:#7a6a55;color:#f6ecd9cc;box-shadow:none}
+.baumenue.leer .bauTeil svg{fill:#f6ecd9aa}
+/* Mit dem Finger: nur ein runder Leiter-Knopf über der Sprungtaste */
+body.finger .baumenue{right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px);
+  width:auto;padding:0;background:none;box-shadow:none}
+body.finger .bauKopf,body.finger .bauTeil span,body.finger .bauTeil small{display:none}
+body.finger .baumenue.zu .bauTeile{display:block}
+body.finger .bauTeil{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;padding:0;
+  box-shadow:0 3px 0 #7a5a1c,0 2px 12px #0007}
+body.finger .bauTeil svg{grid-row:auto;width:22px;height:28px}
+body.finger .bauTeil b{position:absolute;right:-4px;top:-6px;background:var(--holz);color:var(--tinte);border-radius:12px;
+  padding:0 7px;font-size:15px;box-shadow:0 1px 4px #000a}
+body.finger .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px)}
+@media (hover:none) and (pointer:coarse){
+  .baumenue{right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px);
+    width:auto;padding:0;background:none;box-shadow:none}
+  .bauKopf,.bauTeil span,.bauTeil small{display:none}
+  .baumenue.zu .bauTeile{display:block}
+  .bauTeil{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;padding:0;
+    box-shadow:0 3px 0 #7a5a1c,0 2px 12px #0007}
+  .bauTeil svg{grid-row:auto;width:22px;height:28px}
+  .bauTeil b{position:absolute;right:-4px;top:-6px;background:var(--holz);color:var(--tinte);border-radius:12px;
+    padding:0 7px;font-size:15px;box-shadow:0 1px 4px #000a}
+  .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px)}
+}
+@media (max-width:1000px) and (hover:hover){.baumenue{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px)}}

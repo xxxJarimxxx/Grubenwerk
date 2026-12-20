@@ -4,7 +4,7 @@
 // x / y = linke obere Ecke seines Kastens in Pixeln, vx / vy = Geschwindigkeit
 // blick = 1 schaut nach rechts, -1 nach links; schritt zählt für die Beine beim Laufen
 // schwung = 1 direkt nach einem Hackenschlag, läuft dann auf 0 zurück
-const bergmann = { x: 0, y: 0, vx: 0, vy: 0, blick: 1, amBoden: false, schritt: 0, schwung: 0, schlagNachUnten: false };
+const bergmann = { x: 0, y: 0, vx: 0, vy: 0, blick: 1, amBoden: false, amLeiter: false, schritt: 0, schwung: 0, schlagNachUnten: false };
 
 function bergmannStart() {
   // Gleich neben der Startspalte einen Platz suchen, wo die Grasnarbe noch fest ist (nicht weggegraben)
@@ -32,6 +32,20 @@ function stoesstAn(b) {
   return false;
 }
 
+// ---------- Leitern ----------
+// Hängt er an einer Leiter? Geprüft wird in der Spalte seiner Mitte, auf Bauch- und Fußhöhe.
+function anLeiter(b) {
+  const x = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
+  return holeBlock(x, Math.floor((b.y + BERGMANN_HOEHE / 2) / BLOCK)) === LEITER ||
+    holeBlock(x, Math.floor((b.y + BERGMANN_HOEHE - 2) / BLOCK)) === LEITER;
+}
+// Steht er oben auf der obersten Sprosse einer Leiter? Dann trägt sie ihn wie Boden.
+function obenAufLeiter(b) {
+  const x = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK), fuss = b.y + BERGMANN_HOEHE;
+  const zeile = Math.round(fuss / BLOCK);
+  return Math.abs(fuss - zeile * BLOCK) < 1.5 && holeBlock(x, zeile) === LEITER && holeBlock(x, zeile - 1) !== LEITER;
+}
+
 // ---------- Bewegen ----------
 // eingabe.richtung: -1 links, 0 stehen, 1 rechts;  eingabe.springen: true/false
 function bewegeBergmann(b, dt, eingabe) {
@@ -39,8 +53,18 @@ function bewegeBergmann(b, dt, eingabe) {
   const ziel = eingabe.richtung * LAUF_TEMPO;
   b.vx += (ziel - b.vx) * Math.min(1, dt * (b.amBoden ? 14 : 6));
   if (eingabe.richtung) b.blick = eingabe.richtung;
-  if (eingabe.springen && b.amBoden) { b.vy = -SPRUNG_KRAFT; b.amBoden = false; }
-  b.vy = Math.min(b.vy + SCHWERKRAFT * dt, MAX_FALLTEMPO);
+  b.amLeiter = anLeiter(b);
+  if (b.amLeiter) {
+    // An der Leiter gibt es keine Schwerkraft: hoch und runter klettert er
+    b.vy = eingabe.springen ? -KLETTER_TEMPO : eingabe.runter ? KLETTER_TEMPO : 0;
+    if (b.vy && !eingabe.richtung) {                     // beim Klettern in die Mitte der Leiter rutschen
+      const soll = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK) * BLOCK + (BLOCK - BERGMANN_BREITE) / 2;
+      b.x += (soll - b.x) * Math.min(1, dt * 10);
+    }
+  } else {
+    if (eingabe.springen && b.amBoden) { b.vy = -SPRUNG_KRAFT; b.amBoden = false; }
+    b.vy = Math.min(b.vy + SCHWERKRAFT * dt, MAX_FALLTEMPO);
+  }
 
   // In kleinen Schritten bewegen, damit er bei hohem Tempo nicht durch einen Block rutscht
   const schritte = Math.max(1, Math.ceil(Math.max(Math.abs(b.vx), Math.abs(b.vy)) * dt / 10));
@@ -57,7 +81,15 @@ function bewegeBergmann(b, dt, eingabe) {
       b.vx = 0;
     }
     // ... dann senkrecht. So bleibt er nie in einer Wand stecken.
+    const fussVorher = b.y + BERGMANN_HOEHE;
     b.y += b.vy * t;
+    // Von oben auf eine Leiter fallen: die oberste Sprosse trägt ihn (außer er will runter)
+    if (b.vy > 0 && !eingabe.runter) {
+      const x = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK), zeile = Math.floor((b.y + BERGMANN_HOEHE) / BLOCK);
+      if (fussVorher <= zeile * BLOCK + 0.01 && holeBlock(x, zeile) === LEITER && holeBlock(x, zeile - 1) !== LEITER) {
+        b.y = zeile * BLOCK - BERGMANN_HOEHE - 0.01; b.vy = 0; b.amBoden = true;
+      }
+    }
     if (stoesstAn(b)) {
       if (b.vy > 0) { b.y = Math.floor((b.y + BERGMANN_HOEHE) / BLOCK) * BLOCK - BERGMANN_HOEHE - 0.01; b.amBoden = true; }
       else b.y = (Math.floor(b.y / BLOCK) + 1) * BLOCK + 0.01;
@@ -67,9 +99,11 @@ function bewegeBergmann(b, dt, eingabe) {
   // Prüfen, ob direkt unter den Füßen Boden ist (auch wenn er gerade still steht)
   if (!b.amBoden) {
     b.y += 1; b.amBoden = stoesstAn(b); b.y -= 1;
+    if (!b.amBoden && !eingabe.runter && obenAufLeiter(b)) b.amBoden = true;
   }
-  // Beine bewegen sich nur, wenn er auf dem Boden läuft
+  // Beine bewegen sich nur, wenn er auf dem Boden läuft oder klettert
   if (b.amBoden && Math.abs(b.vx) > 10) b.schritt += Math.abs(b.vx) * dt * 0.09;
+  else if (b.amLeiter && b.vy) b.schritt += Math.abs(b.vy) * dt * 0.09;
   else b.schritt = 0;
 }
 

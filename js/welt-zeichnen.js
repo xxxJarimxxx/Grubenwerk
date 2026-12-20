@@ -10,7 +10,10 @@ BLOECKE.forEach(b => { if (b.farbe) b.rgb = hexZuRgb(b.farbe); });
 // c = worauf gezeichnet wird, bx/by = linke obere Ecke in Pixeln, x/y = Lage in der Welt
 function zeichneBlock(c, art, bx, by, x, y) {
   const b = BLOECKE[art];
-  if (!b.farbe) return;                                     // Luft: nichts zeichnen
+  // Gegrabene Gänge bekommen einen dunklen Hintergrund, damit sie anders aussehen als Himmel
+  if ((art === LUFT || art === LEITER) && y >= muldenTiefe(x)) zeichneGang(c, bx, by, x, y);
+  if (art === LEITER) zeichneLeiter(c, bx, by);
+  if (!b.farbe) return;                                     // Luft: nichts weiter zeichnen
   if (art === FUNDAMENT) { zeichneFundament(c, bx, by, x); return; }
   // Stein wird mit der Tiefe langsam dunkler
   const tiefe = art === ERDE || art === GRAS || art === FELSWAND ? 0 : Math.max(0, y);
@@ -35,6 +38,33 @@ function zeichneBlock(c, art, bx, by, x, y) {
 
   if (b.sprenkel) zeichneErz(c, b, bx, by, x, y);
   if (art === GRAS) zeichneGrasnarbe(c, bx, by, x);
+}
+
+// Hintergrund eines Gangs: dunkle Erde oder dunkler Fels, oben ein Schatten
+function zeichneGang(c, bx, by, x, y) {
+  const erde = y <= erdGrenze(x);
+  const f = (1 - Math.min(0.35, y / 600)) * (0.92 + streu(x, y, 3) * 0.16);
+  c.fillStyle = erde ? rgbText(62 * f, 43 * f, 29 * f) : rgbText(52 * f, 49 * f, 47 * f);
+  c.fillRect(bx, by, BLOCK, BLOCK);
+  for (let k = 0; k < 5; k++) {
+    c.fillStyle = 'rgba(0,0,0,0.22)';
+    c.fillRect(bx + 2 + Math.floor(streu(x, y, 110 + k) * (BLOCK - 7)), by + 2 + Math.floor(streu(x, y, 120 + k) * (BLOCK - 6)), 4, 2);
+  }
+  if (holeBlock(x, y - 1) !== LUFT && holeBlock(x, y - 1) !== LEITER) {     // Schatten unter der Decke
+    c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(bx, by, BLOCK, 5);
+  }
+}
+
+// Eine Leiter: zwei Holme und vier Sprossen
+function zeichneLeiter(c, bx, by) {
+  c.fillStyle = '#5a3a22';
+  c.fillRect(bx + 6, by, 4, BLOCK); c.fillRect(bx + BLOCK - 10, by, 4, BLOCK);
+  c.fillStyle = '#c08a4e';
+  c.fillRect(bx + 7, by, 2, BLOCK); c.fillRect(bx + BLOCK - 9, by, 2, BLOCK);
+  for (let s = 4; s < BLOCK; s += 8) {
+    c.fillStyle = '#4a2e18'; c.fillRect(bx + 8, s + by + 1, BLOCK - 16, 3);
+    c.fillStyle = '#d9a265'; c.fillRect(bx + 8, s + by, BLOCK - 16, 2);
+  }
 }
 
 // Fundament unter den Häusern: gemauerte Steine mit Mörtelfugen

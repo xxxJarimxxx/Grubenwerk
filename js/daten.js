@@ -10,6 +10,7 @@
 //   graben.js           Spitzhacke: zuschlagen, Risse, Haltbarkeit, Härte, Krümel
 //   rucksack.js         Brocken, die in den Rucksack fliegen, Rucksack mit Plätzen, Glitzern der Erze
 //   dorf.js             das Dorf an der Oberfläche: Händler, Schmied, Münzen, Ladenfenster
+//   bauen.js            Leitern setzen und abbauen, das Baumenü
 //   ansicht.js          Kamera, Himmel, Hauptzeichnung draw()
 //   anzeige.js          Tiefe, Hacke, Meldungen, Info, Legende
 //   steuerung.js        Maus, Finger, Mausrad, Tastatur, Knöpfe
@@ -41,6 +42,7 @@ const SCHWERKRAFT = 1800;      // so stark zieht es nach unten (Pixel pro Sekund
 const MAX_FALLTEMPO = 900;     // schneller fällt er nicht (Pixel pro Sekunde)
 const LAUF_TEMPO = 150;        // so schnell läuft er (Pixel pro Sekunde)
 const SPRUNG_KRAFT = 400;      // so kräftig springt er ab – reicht für gut einen Block
+const KLETTER_TEMPO = 120;     // so schnell klettert er auf Leitern (Pixel pro Sekunde)
 const BERGMANN_BREITE = 20, BERGMANN_HOEHE = 30;   // passt durch einen Gang, der einen Block hoch ist
 const START_SPALTE = 24;       // hier steht er zu Beginn
 const BERGMANN_FARBEN = {
@@ -67,6 +69,7 @@ const SCHLAG_PAUSE = 0.28;            // Sekunden zwischen zwei Schlägen
 const HAUS_BREITE = 5;                // so viele Blöcke breit ist ein Haus
 const HAENDLER_SPALTE = 13;           // hier fängt das Haus des Händlers an (links vom Mineneingang)
 const SCHMIED_SPALTE = 30;            // hier fängt die Schmiede an (rechts vom Mineneingang)
+const LEITER_PREIS = 2;               // so viele Münzen kostet eine Leiter beim Schmied
 
 // ---------- Blockarten ----------
 // farbe:    Grundfarbe des Blocks (null = unsichtbar)
@@ -75,7 +78,7 @@ const SCHMIED_SPALTE = 30;            // hier fängt die Schmiede an (rechts vom
 // wert:     so viele Münzen bringt er beim Händler (ab Abend 5)
 // fest:     kann man hindurchlaufen? (ab Abend 2)
 // fund:     wie oft der Block einen Brocken für den Rucksack fallen lässt (1 = immer, 0.3 = 30 %)
-const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8, FUNDAMENT = 9;
+const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8, FUNDAMENT = 9, LEITER = 10;
 const BLOECKE = [
   { name: 'Luft',     farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,  fest: false, fund: 0   },
   { name: 'Erde',     farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,  fest: true,  fund: 0   },
@@ -86,7 +89,8 @@ const BLOECKE = [
   { name: 'Gras',     farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,  fest: true,  fund: 0   },
   { name: 'Felswand', farbe: '#3d3532', sprenkel: null,      haerte: 99, wert: 0,  fest: true,  fund: 0   },
   { name: 'Eisen',    farbe: '#7d7b78', sprenkel: '#a4482c', haerte: 2,  wert: 15, fest: true,  fund: 1   },
-  { name: 'Fundament',farbe: '#8d8478', sprenkel: null,      haerte: 99, wert: 0,  fest: true,  fund: 0   }
+  { name: 'Fundament',farbe: '#8d8478', sprenkel: null,      haerte: 99, wert: 0,  fest: true,  fund: 0   },
+  { name: 'Leiter',   farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,  fest: false, fund: 0   }
 ];
 // Diese Blöcke stehen in der Legende oben in der Leiste
 const LEGENDE = [ERDE, STEIN, KOHLE, KUPFER, ZINN, EISEN];

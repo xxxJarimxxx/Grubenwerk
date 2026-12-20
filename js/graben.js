@@ -24,7 +24,7 @@ function grabZiel(b, e) {
   const mitte = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
   const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);    // Zeile, in der er steht
   if (tippZiel && istGrabbar(tippZiel.x, tippZiel.y)) return tippZiel;
-  if (!b.amBoden) return null;
+  if (!b.amBoden && !b.amLeiter) return null;       // im Sprung oder Fall wird nicht gegraben
   const vorne = b.blick > 0 ? Math.floor((b.x + BERGMANN_BREITE + 1) / BLOCK) : Math.floor((b.x - 1) / BLOCK);
   if (e.richtung && istFest(vorne, fuss)) return { x: vorne, y: fuss };                  // seitlich
   if (e.runter && e.richtung && istFest(vorne, fuss + 1)) return { x: vorne, y: fuss + 1 }; // schräg nach unten
@@ -33,12 +33,14 @@ function grabZiel(b, e) {
 }
 
 // Darf dieser Block angetippt werden? Nur direkt daneben, darunter oder schräg darunter.
+// Leitern zählen auch: so baut man sie wieder ab.
 function istGrabbar(x, y) {
   const b = bergmann;
   const mitte = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
   const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);
   const dx = x - mitte, dy = y - fuss;
-  return Math.abs(dx) <= 1 && (dy === 0 || dy === 1) && !(dx === 0 && dy === 0) && istFest(x, y);
+  return Math.abs(dx) <= 1 && (dy === 0 || dy === 1) && !(dx === 0 && dy === 0) &&
+    (istFest(x, y) || holeBlock(x, y) === LEITER);
 }
 
 // ---------- Jede Runde der Spielschleife ----------
@@ -68,6 +70,7 @@ function schlage(x, y) {
   b.schwung = 1;
   b.schlagNachUnten = y * BLOCK > b.y + BERGMANN_HOEHE - 2;
   const mx = x * BLOCK + BLOCK / 2, my = y * BLOCK + BLOCK / 2;
+  if (art === LEITER) { nimmLeiter(x, y); return; }        // Leiter abbauen: kostet keine Haltbarkeit
   if (blockArt.haerte > hacke.stufe) {                     // zu hart: die Hacke prallt ab
     funken(mx, my, 8);
     schwebeText(mx, my - 10, 'Kling!', '#fff6b0');

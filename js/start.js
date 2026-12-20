@@ -29,6 +29,11 @@ function starte(gespeichert) {
     for (const [x, y] of gespeichert.gegraben || []) { setzeBlock(x, y, LUFT); gegraben.push([x, y]); }
     if (gespeichert.hacke) { nimmHacke(Math.min(gespeichert.hacke.nr || 0, HACKEN.length - 1)); hacke.haltbarkeit = Math.min(hacke.maxHaltbarkeit, gespeichert.hacke.haltbarkeit ?? hacke.maxHaltbarkeit); }
     muenzen = gespeichert.muenzen || 0;
+    leitern = gespeichert.leitern || 0;
+    for (const s of gespeichert.gesetzteLeitern || []) {
+      const [x, y] = s.split(',').map(Number);
+      if (holeBlock(x, y) === LUFT) { setzeBlock(x, y, LEITER); gesetzteLeitern.add(s); }
+    }
     (gespeichert.rucksack || []).forEach((p, i) => { if (i < RUCKSACK_PLAETZE) rucksack[i] = p; });
     Object.assign(cam, gespeichert.cam);
     if (gespeichert.bergmann) Object.assign(bergmann, gespeichert.bergmann);
@@ -41,6 +46,7 @@ function starte(gespeichert) {
   zeigeHacke();
   zeigeRucksack();
   zeigeMuenzen();
+  zeigeBaumenue();
   requestAnimationFrame(loop);
 }
 addEventListener('resize', () => { resize(); leisteMessen(); kameraBegrenzen(); });
@@ -48,5 +54,6 @@ addEventListener('resize', () => { resize(); leisteMessen(); kameraBegrenzen(); 
 const hot = window.claude && window.claude.hot;
 if (hot) hot.snapshot(() => ({ samen, cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
   bergmann: { x: bergmann.x, y: bergmann.y, blick: bergmann.blick }, rekord,
-  gegraben, hacke: { nr: hacke.nr, haltbarkeit: hacke.haltbarkeit }, rucksack, muenzen }));
+  gegraben, hacke: { nr: hacke.nr, haltbarkeit: hacke.haltbarkeit }, rucksack, muenzen,
+  leitern, gesetzteLeitern: [...gesetzteLeitern] }));
 if (hot && hot.ready) hot.ready(starte); else starte(hot && hot.data);

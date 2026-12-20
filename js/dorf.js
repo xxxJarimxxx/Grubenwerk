@@ -57,6 +57,7 @@ const blockBild = art => {
   const b = BLOECKE[art];
   return `<i class="bild" style="background:${b.farbe}">${b.sprenkel ? `<em style="background:${b.sprenkel}"></em>` : ''}</i>`;
 };
+const leiterBild = '<svg class="leiterbild" viewBox="0 0 20 24" aria-hidden="true"><path d="M4 0h3v24H4zM13 0h3v24h-3zM7 3h6v2H7zM7 9h6v2H7zM7 15h6v2H7zM7 21h6v2H7z"/></svg>';
 const kopf = titel => `<header><h2 id="ladenTitel">${titel}</h2>
   <button type="button" class="zu" data-aktion="zu" aria-label="Schließen">✕</button></header>`;
 
@@ -99,7 +100,11 @@ function schmiedFenster() {
     `<p class="sagt">„Glück auf! Gib mal deine Hacke her.“</p>
      <button type="button" class="gross" data-aktion="schaerfen" ${scharf ? 'disabled' : ''}>
        ${scharf ? 'Deine Hacke ist scharf' : `Hacke schärfen (${hacke.haltbarkeit} von ${hacke.maxHaltbarkeit}) – kostenlos`}</button>
-     <ul class="waren hacken">${reihen}</ul>`;
+     <ul class="waren hacken">${reihen}</ul>
+     <h3>Leitern <small>du hast ${leitern}</small></h3>
+     <ul class="waren"><li>${leiterBild}<span class="name">Leiter<small>${LEITER_PREIS} Münzen das Stück</small></span>
+       ${[1, 10].map(n => `<button type="button" data-aktion="leitern" data-anzahl="${n}" ${muenzen < n * LEITER_PREIS ? 'disabled' : ''}>
+         ${n === 1 ? '1 Stück' : n + ' Stück'}: ${n * LEITER_PREIS} <i class="muenze"></i></button>`).join('')}</li></ul>`;
 }
 
 // Klicks im Ladenfenster
@@ -113,6 +118,7 @@ ladenEl.addEventListener('click', e => {
   if (aktion === 'alles') verkaufe(waren().map(w => w.art));
   if (aktion === 'schaerfen') schaerfe();
   if (aktion === 'kaufen') kaufeHacke(Number(knopf.dataset.nr));
+  if (aktion === 'leitern') kaufeLeitern(Number(knopf.dataset.anzahl));
   zeigeLaden();
 });
 

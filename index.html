@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Grubenwerk – Glück auf!</title>
-<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 5: Ein kleiner Bergmann mit gelbem Helm hackt sich durch Erde und Stein mit Kohle, Kupfer, Zinn und Eisen; Brocken fliegen in einen Rucksack. Im Dorf an der Oberfläche kauft der Händler die Funde für Münzen, und der Schmied schärft die Hacke und verkauft Kupfer-, Zinn- und Eisenhacke. Man steuert ihn mit Pfeiltasten oder runden Fingertasten, die Kamera folgt ihm, und eine Weltnummer erzeugt immer dieselbe Welt. Ein Grabe- und Bergbauspiel in der Seitenansicht im Stil klassischer Mining-Spiele.">
+<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 6: Ein kleiner Bergmann mit gelbem Helm hackt sich durch Erde und Stein mit Kohle, Kupfer, Zinn und Eisen; Brocken fliegen in einen Rucksack. Im Dorf an der Oberfläche kauft der Händler die Funde für Münzen, und der Schmied schärft die Hacke und verkauft Kupfer-, Zinn- und Eisenhacke und Leitern, an denen der Bergmann aus seinem Schacht klettert. Man steuert ihn mit Pfeiltasten oder runden Fingertasten, die Kamera folgt ihm, und eine Weltnummer erzeugt immer dieselbe Welt. Ein Grabe- und Bergbauspiel in der Seitenansicht im Stil klassischer Mining-Spiele.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -29,6 +29,15 @@
 <div class="info" id="info"></div>
 <div class="rucksack" id="rucksack" aria-live="polite"></div>
 <button class="handeln" id="handeln" type="button" hidden></button>
+<div class="baumenue" id="baumenue">
+  <button class="bauKopf" id="bauAufZu" type="button" aria-expanded="true" aria-controls="bauTeile">Bauen</button>
+  <div class="bauTeile" id="bauTeile">
+    <button class="bauTeil" id="bauLeiter" type="button" aria-label="Leiter setzen">
+      <svg viewBox="0 0 20 24" aria-hidden="true"><path d="M4 0h3v24H4zM13 0h3v24h-3zM7 3h6v2H7zM7 9h6v2H7zM7 15h6v2H7zM7 21h6v2H7z"/></svg>
+      <span>Leiter</span><b id="leiterZahl">0</b><small>Taste L</small>
+    </button>
+  </div>
+</div>
 <div class="laden" id="laden" role="dialog" aria-labelledby="ladenTitel" hidden></div>
 <div class="fingertasten" aria-label="Steuerung">
   <button id="tLinks" type="button" aria-label="Nach links"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 5 10l8 7z"/></svg></button>
@@ -44,6 +53,7 @@
 <script src="js/graben.js"></script>
 <script src="js/rucksack.js"></script>
 <script src="js/dorf.js"></script>
+<script src="js/bauen.js"></script>
 <script src="js/ansicht.js"></script>
 <script src="js/anzeige.js"></script>
 <script src="js/steuerung.js"></script>
