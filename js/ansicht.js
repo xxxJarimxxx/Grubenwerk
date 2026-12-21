@@ -149,6 +149,7 @@ function draw(zeit) {
   zeichneGlitzern(links, rechts, oben, unten, zeit);
   zeichneRisse();
   zeichneBrocken(zeit);
+  zeichneFallendenKies();
   zeichneDunkelheit(links, rechts, oben, unten, zeit);   // unter Tage wird es dunkel (licht.js)
   zeichneTiefenmarken(oben, unten);
   zeichneFlammen(zeit);

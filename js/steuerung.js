@@ -128,7 +128,7 @@ function startNeueWelt(nr) {
   zumBergmann();
   rekord = 0; letzteTiefe = -1;
   schaden.clear(); gegraben.length = 0;
-  rucksack.fill(null); brocken.length = 0;
+  rucksack.fill(null); brocken.length = 0; fallenderKies.length = 0;
   zeigeRucksack();
   nimmHacke(0); zeigeHacke();
   muenzen = 0; zeigeMuenzen();

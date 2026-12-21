@@ -21,6 +21,27 @@ function streu(x, y, k) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+// ---------- Rauschen: weiche Zufallsflächen ----------
+// Auf einem groben Gitter liegen feste Zufallszahlen. Dazwischen wird weich übergeblendet.
+// Weil es nur nach Weltkoordinaten fragt, passen benachbarte Abschnitte immer zusammen.
+const glatt = t => t * t * (3 - 2 * t);
+function wertRauschen(x, y, breite, hoehe, k) {
+  const gx = x / breite, gy = y / hoehe;
+  const x0 = Math.floor(gx), y0 = Math.floor(gy);
+  const fx = glatt(gx - x0), fy = glatt(gy - y0);
+  const oben = streu(x0, y0, k) + (streu(x0 + 1, y0, k) - streu(x0, y0, k)) * fx;
+  const unten = streu(x0, y0 + 1, k) + (streu(x0 + 1, y0 + 1, k) - streu(x0, y0 + 1, k)) * fx;
+  return oben + (unten - oben) * fy;
+}
+// Liegt hier eine natürliche Höhle? Zwei Rauschen übereinander: ein grobes und ein feines.
+function hoehleBei(x, y) {
+  if (y < HOEHLEN_AB) return false;
+  const n = 0.65 * wertRauschen(x, y, 14, 9, 700) + 0.35 * wertRauschen(x, y, 5, 4, 701);
+  const groesse = Math.min(0.1, (y - HOEHLEN_AB) / HOEHLEN_WACHSTUM);
+  return n > HOEHLEN_SCHWELLE - groesse;
+}
+const kiesBei = (x, y) => y >= KIES_AB && wertRauschen(x, y, 6, 4, 800) > KIES_SCHWELLE;
+
 // ---------- Blöcke lesen und setzen ----------
 function holeBlock(x, y) {
   if (x < 0 || x >= WELT_BREITE) return FELSWAND;   // links und rechts: unzerstörbare Felswand
@@ -83,26 +104,67 @@ function waehleBlock(x, y, zufall) {
   if (y === 0 && unterHaus(x)) return FUNDAMENT;      // die Häuser stehen auf festem Stein
   if (y === mulde) return GRAS;
   if (y <= erdGrenze(x)) return ERDE;
-  // Erze der Schicht auswürfeln, sonst ist es das Gestein der Schicht
-  const schicht = SCHICHTEN[schichtNr(x, y)];
-  const r = zufall();
-  let summe = 0;
-  for (const [art, anteil] of schicht.erze) {
-    summe += anteil;
-    if (r < summe) return y >= (BLOECKE[art].ab || 0) ? art : schicht.gestein;
-  }
-  return schicht.gestein;
+  if (hoehleBei(x, y)) return LUFT;                   // natürliche Höhle
+  if (kiesBei(x, y)) return KIES;                     // lockerer Kies
+  return SCHICHTEN[schichtNr(x, y)].gestein;          // sonst das Gestein der Schicht
 }
 
 // Ein Abschnitt entsteht immer gleich aus Samen und Abschnittsnummer.
+// 1. Gestein, Höhlen und Kies  2. Erzadern  3. Kies über Höhlen wird zu Fels  4. Schatztruhen
 function erzeugeAbschnitt(nr) {
   const zufall = zufallMitSamen(Math.imul(samen, 7919) + Math.imul(nr, 104729));
   const bloecke = new Uint8Array(WELT_BREITE * ABSCHNITT_HOEHE);
+  const y0 = nr * ABSCHNITT_HOEHE;
+  const i = (x, zeile) => zeile * WELT_BREITE + x;
   for (let zeile = 0; zeile < ABSCHNITT_HOEHE; zeile++) {
-    const y = nr * ABSCHNITT_HOEHE + zeile;
-    for (let x = 0; x < WELT_BREITE; x++) bloecke[zeile * WELT_BREITE + x] = waehleBlock(x, y, zufall);
+    for (let x = 0; x < WELT_BREITE; x++) bloecke[i(x, zeile)] = waehleBlock(x, y0 + zeile, zufall);
+  }
+  // Erzadern: An manchen Stellen beginnt eine Ader und wandert ein paar Blöcke weiter.
+  // Die Chance pro Block ist so gewählt, dass es insgesamt so viel Erz gibt wie in der Schicht-Tabelle.
+  const mittel = (ADER_LAENGE[0] + ADER_LAENGE[1]) / 2;
+  for (let zeile = 0; zeile < ABSCHNITT_HOEHE; zeile++) {
+    for (let x = 0; x < WELT_BREITE; x++) {
+      const y = y0 + zeile, schicht = SCHICHTEN[schichtNr(x, y)];
+      if (bloecke[i(x, zeile)] !== schicht.gestein) continue;
+      const r = zufall();
+      let summe = 0;
+      for (const [art, anteil] of schicht.erze) {
+        summe += anteil / mittel;
+        if (r >= summe) continue;
+        if (y >= (BLOECKE[art].ab || 0)) legeAder(bloecke, x, zeile, art, schicht.gestein, zufall);
+        break;
+      }
+    }
+  }
+  // Kies darf nicht über einer Höhle schweben, sonst fiele er sofort herunter
+  for (let zeile = ABSCHNITT_HOEHE - 2; zeile >= 0; zeile--) {
+    for (let x = 0; x < WELT_BREITE; x++) {
+      if (bloecke[i(x, zeile)] === KIES && !BLOECKE[bloecke[i(x, zeile + 1)]].fest) {
+        bloecke[i(x, zeile)] = SCHICHTEN[schichtNr(x, y0 + zeile)].gestein;
+      }
+    }
+  }
+  // Schatztruhen: ganz selten auf einem Höhlenboden
+  for (let zeile = 0; zeile < ABSCHNITT_HOEHE - 1; zeile++) {
+    for (let x = 1; x < WELT_BREITE - 1; x++) {
+      if (bloecke[i(x, zeile)] !== LUFT || !hoehleBei(x, y0 + zeile)) continue;
+      if (!BLOECKE[bloecke[i(x, zeile + 1)]].fest) continue;
+      if (zufall() < TRUHEN_ANTEIL) bloecke[i(x, zeile)] = TRUHE;
+    }
   }
   abschnitte.set(nr, bloecke);
+}
+
+// Eine Erzader: Sie wandert vom Startpunkt aus zufällig weiter und ersetzt dabei nur Gestein.
+function legeAder(bloecke, x, zeile, art, gestein, zufall) {
+  const laenge = ADER_LAENGE[0] + Math.floor(zufall() * (ADER_LAENGE[1] - ADER_LAENGE[0] + 1));
+  for (let n = 0; n < laenge; n++) {
+    if (x >= 0 && x < WELT_BREITE && zeile >= 0 && zeile < ABSCHNITT_HOEHE &&
+      bloecke[zeile * WELT_BREITE + x] === gestein) bloecke[zeile * WELT_BREITE + x] = art;
+    const r = zufall();                                 // ein Schritt in eine der 8 Richtungen
+    x += r < 0.33 ? -1 : r < 0.66 ? 1 : 0;
+    zeile += zufall() < 0.5 ? (zufall() < 0.5 ? -1 : 1) : 0;
+  }
 }
 
 // Neue Welt mit anderem Samen: alles Erzeugte vergessen

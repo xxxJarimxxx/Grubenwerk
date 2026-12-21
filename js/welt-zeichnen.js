@@ -11,9 +11,11 @@ BLOECKE.forEach(b => { if (b.farbe) b.rgb = hexZuRgb(b.farbe); });
 function zeichneBlock(c, art, bx, by, x, y) {
   const b = BLOECKE[art];
   // Gegrabene Gänge bekommen einen dunklen Hintergrund, damit sie anders aussehen als Himmel
-  if ((art === LUFT || art === LEITER || art === FACKEL) && y >= muldenTiefe(x)) zeichneGang(c, bx, by, x, y);
+  if ((art === LUFT || art === LEITER || art === FACKEL || art === TRUHE) && y >= muldenTiefe(x)) zeichneGang(c, bx, by, x, y);
   if (art === LEITER) zeichneLeiter(c, bx, by);
   if (art === FACKEL) zeichneFackelStiel(c, bx, by);
+  if (art === TRUHE) zeichneTruhe(c, bx, by);
+  if (art === LUFT && hoehleBei(x, y)) zeichneTropfsteine(c, bx, by, x, y);
   if (!b.farbe) return;                                     // Luft: nichts weiter zeichnen
   if (art === FUNDAMENT) { zeichneFundament(c, bx, by, x); return; }
   // Stein wird innerhalb seiner Schicht mit der Tiefe etwas dunkler
@@ -40,6 +42,7 @@ function zeichneBlock(c, art, bx, by, x, y) {
   c.fillRect(bx, by + BLOCK - 2, BLOCK, 2); c.fillRect(bx + BLOCK - 2, by, 2, BLOCK);
 
   if (b.sprenkel) zeichneErz(c, b, bx, by, x, y);
+  if (art === KIES) zeichneKies(c, bx, by, x, y);
   if (art === GRAS) zeichneGrasnarbe(c, bx, by, x);
 }
 
@@ -76,6 +79,43 @@ function zeichneFackelStiel(c, bx, by) {
   c.fillStyle = '#3b3f45'; c.fillRect(bx + 12, by + 22, 8, 3);       // eiserner Halter
   c.fillStyle = '#6b4325'; c.fillRect(bx + 14, by + 10, 4, 14);      // Stiel
   c.fillStyle = '#2b1a10'; c.fillRect(bx + 13, by + 8, 6, 4);        // verkohlter Kopf
+}
+
+// Tropfsteine: von der Höhlendecke hängen Zapfen, vom Boden wachsen Kegel
+function zeichneTropfsteine(c, bx, by, x, y) {
+  const [r, g, bl] = gesteinBei(x, y).rgb;
+  c.fillStyle = rgbText(r * 0.85, g * 0.85, bl * 0.85);
+  if (istFest(x, y - 1) && streu(x, y, 130) < 0.45) {           // Zapfen an der Decke
+    const px = bx + 6 + streu(x, y, 132) * 18, l = 8 + streu(x, y, 133) * 14, w = 4 + streu(x, y, 134) * 4;
+    c.beginPath(); c.moveTo(px - w, by); c.lineTo(px + w, by); c.lineTo(px, by + l); c.closePath(); c.fill();
+  }
+  if (istFest(x, y + 1) && streu(x, y, 131) < 0.3) {            // Kegel am Boden
+    const px = bx + 6 + streu(x, y, 135) * 18, l = 6 + streu(x, y, 136) * 10, w = 4 + streu(x, y, 137) * 4;
+    c.beginPath(); c.moveTo(px - w, by + BLOCK); c.lineTo(px + w, by + BLOCK); c.lineTo(px, by + BLOCK - l); c.closePath(); c.fill();
+  }
+}
+
+// Kies: runde Kiesel in verschiedenen Grautönen
+function zeichneKies(c, bx, by, x, y) {
+  for (let k = 0; k < 9; k++) {
+    const px = bx + 4 + streu(x, y, 140 + k) * 24, py = by + 4 + streu(x, y, 150 + k) * 24, g = 3 + streu(x, y, 160 + k) * 3;
+    const h = 110 + streu(x, y, 170 + k) * 70;
+    c.fillStyle = rgbText(h, h * 0.95, h * 0.88);
+    c.beginPath(); c.ellipse(px, py, g, g * 0.8, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(px - g * 0.4, py - g * 0.5, 2, 1.5);
+  }
+}
+
+// Schatztruhe: Holzkiste mit goldenen Beschlägen und Schloss
+function zeichneTruhe(c, bx, by) {
+  c.fillStyle = '#6b4325'; c.fillRect(bx + 5, by + 14, 22, 18);          // Kasten
+  c.fillStyle = '#8a5a32'; c.fillRect(bx + 5, by + 10, 22, 8);           // Deckel
+  c.fillStyle = '#a06a3a'; c.fillRect(bx + 5, by + 10, 22, 2);
+  c.fillStyle = '#f2c230';
+  c.fillRect(bx + 5, by + 17, 22, 2);                                    // Goldband
+  c.fillRect(bx + 8, by + 10, 2, 22); c.fillRect(bx + 22, by + 10, 2, 22);
+  c.fillRect(bx + 14, by + 16, 4, 5);                                    // Schloss
+  c.fillStyle = '#4a2e18'; c.fillRect(bx + 15, by + 18, 2, 2);
 }
 
 // Fundament unter den Häusern: gemauerte Steine mit Mörtelfugen

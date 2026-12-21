@@ -73,6 +73,8 @@ function aktualisiereGraben(dt, e) {
   }
   bewegeKrumen(dt);
   bewegeBrocken(dt);
+  bewegeKies(dt);
+  pruefeTruhen();
 }
 
 // ---------- Ein Schlag mit der Hacke ----------
@@ -108,6 +110,7 @@ function schlage(x, y) {
   schaden.delete(schluessel);
   setzeBlock(x, y, LUFT);
   gegraben.push([x, y]);
+  pruefeKies(x, y - 1);                                    // Kies darüber? Der fällt jetzt herunter.
   brockenFallenLassen(x, y, art);
   krumelWolke(mx, my, krumelArt, 14);
   entdecke(art);

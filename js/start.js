@@ -29,7 +29,7 @@ function starte(gespeichert) {
   zeigeLegende();
   if (gespeichert && gespeichert.samen) {
     neueWelt(gespeichert.samen);
-    for (const [x, y] of gespeichert.gegraben || []) { setzeBlock(x, y, LUFT); gegraben.push([x, y]); }
+    for (const g of gespeichert.gegraben || []) { setzeBlock(g[0], g[1], g[2] ?? LUFT); gegraben.push(g); }   // auch gelandeter Kies
     if (gespeichert.hacke) { nimmHacke(Math.min(gespeichert.hacke.nr || 0, HACKEN.length - 1)); hacke.haltbarkeit = Math.min(hacke.maxHaltbarkeit, gespeichert.hacke.haltbarkeit ?? hacke.maxHaltbarkeit); }
     muenzen = gespeichert.muenzen || 0;
     for (const a of gespeichert.entdeckt || []) entdeckt.add(a);

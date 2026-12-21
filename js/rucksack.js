@@ -95,8 +95,8 @@ function zeichneGlitzern(links, rechts, oben, unten, zeit) {
   const x0 = Math.max(0, Math.floor(links / BLOCK)), x1 = Math.min(WELT_BREITE - 1, Math.floor(rechts / BLOCK));
   const y0 = Math.max(0, Math.floor(oben / BLOCK)), y1 = Math.floor(unten / BLOCK);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const b = BLOECKE[holeBlock(x, y)];
-    if (!b.sprenkel) continue;
+    const art = holeBlock(x, y), b = BLOECKE[art];
+    if (!b.sprenkel && art !== TRUHE) continue;          // Erze und Schatztruhen funkeln
     const phase = (zeit * 0.35 + streu(x, y, 600)) % 1;           // jedes Erz funkelt zu einer anderen Zeit
     if (phase > 0.07) continue;
     const g = Math.sin(phase / 0.07 * Math.PI) * 6;              // wächst und schrumpft wieder

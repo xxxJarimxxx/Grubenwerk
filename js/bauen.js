@@ -24,6 +24,7 @@ function setzeLeiter(x, y) {
 function nimmLeiter(x, y) {
   setzeBlock(x, y, LUFT);
   gesetzteLeitern.delete(x + ',' + y);
+  pruefeKies(x, y - 1);
   leitern++;
   schwebeText(x * BLOCK + BLOCK / 2, y * BLOCK + 6, '+1 Leiter', '#f2c78a');
   zeigeBaumenue();
@@ -49,6 +50,7 @@ function fackelAmBergmann() {
 function nimmFackel(x, y) {
   setzeBlock(x, y, LUFT);
   gesetzteFackeln.delete(x + ',' + y);
+  pruefeKies(x, y - 1);
   fackeln++;
   schwebeText(x * BLOCK + BLOCK / 2, y * BLOCK + 6, '+1 Fackel', '#ffc46b');
   zeigeBaumenue();

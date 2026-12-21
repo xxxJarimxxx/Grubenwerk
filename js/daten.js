@@ -12,6 +12,7 @@
 //   dorf.js             das Dorf an der Oberfläche: Händler, Schmied, Münzen, Ladenfenster
 //   bauen.js            Leitern und Fackeln setzen und abbauen, das Baumenü
 //   licht.js            Dunkelheit, Helmlampe, Fackeln, schon gesehene Blöcke
+//   hoehle.js           fallender Kies und Schatztruhen
 //   ansicht.js          Kamera, Himmel, Hauptzeichnung draw()
 //   anzeige.js          Tiefe, Hacke, Meldungen, Info, Legende
 //   steuerung.js        Maus, Finger, Mausrad, Tastatur, Knöpfe
@@ -93,7 +94,7 @@ const LAMPEN = [
 // ab:       erst ab dieser Tiefe gibt es dieses Erz (Meter)
 const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8,
   FUNDAMENT = 9, LEITER = 10, SILBER = 11, GOLD = 12, RUBIN = 13, SMARAGD = 14,
-  LEHM = 15, GRAUFELS = 16, TIEFSTEIN = 17, BASALT = 18, SCHIEFER = 19, FACKEL = 20;
+  LEHM = 15, GRAUFELS = 16, TIEFSTEIN = 17, BASALT = 18, SCHIEFER = 19, FACKEL = 20, KIES = 21, TRUHE = 22;
 const BLOECKE = [
   { name: 'Luft',        farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   },
   { name: 'Erde',        farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,   fest: true,  fund: 0   },
@@ -115,8 +116,19 @@ const BLOECKE = [
   { name: 'Tiefstein',   farbe: '#56495a', sprenkel: null,      haerte: 4,  wert: 3,   fest: true,  fund: 0.3 },
   { name: 'Basalt',      farbe: '#3a3c42', sprenkel: null,      haerte: 5,  wert: 4,   fest: true,  fund: 0.3 },
   { name: 'Schiefer',    farbe: '#3d4a57', sprenkel: null,      haerte: 6,  wert: 5,   fest: true,  fund: 0.3 },
-  { name: 'Fackel',      farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   }
+  { name: 'Fackel',      farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   },
+  { name: 'Kies',        farbe: '#8f8577', sprenkel: null,      haerte: 1,  wert: 0,   fest: true,  fund: 0   },
+  { name: 'Schatztruhe', farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   }
 ];
+
+// ---------- Höhlen, Adern, Kies und Truhen (zum Drehen!) ----------
+const HOEHLEN_AB = 10;          // erst ab dieser Tiefe gibt es Höhlen
+const HOEHLEN_SCHWELLE = 0.7;   // je kleiner, desto mehr Höhle (0.5 = halbe Welt ist Höhle)
+const HOEHLEN_WACHSTUM = 1500;  // alle so viele Meter wird die Schwelle um 1 kleiner – tiefer = größere Höhlen
+const ADER_LAENGE = [3, 12];    // so viele Blöcke lang wird eine Erzader (kürzeste, längste)
+const KIES_AB = 15;             // erst ab dieser Tiefe gibt es Kies
+const KIES_SCHWELLE = 0.84;     // je kleiner, desto mehr Kies
+const TRUHEN_ANTEIL = 0.03;     // so oft steht auf einem Höhlenboden eine Schatztruhe
 
 // ---------- Gesteinsschichten (zum Drehen!) ----------
 // Alle SCHICHT_DICKE Meter beginnt eine neue Schicht. Die Grenze ist leicht gewellt.
