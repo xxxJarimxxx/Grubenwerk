@@ -17,7 +17,7 @@ const krumen = [];              // fliegende Steinkrümel und Funken
 const schwebeTexte = [];        // kurze Wörter wie „Kling!“, die nach oben schweben
 let schlagUhr = 0;              // Zeit bis zum nächsten Schlag
 let tippZiel = null;            // Block, auf dem Maus oder Finger gerade liegt
-const lebenspunkte = art => BLOECKE[art].haerte * 3;
+const lebenspunkte = (x, y, art) => haerteBei(x, y, art) * 3;
 
 // ---------- Welchen Block will der Bergmann gerade weghacken? ----------
 function grabZiel(b, e) {
@@ -71,12 +71,15 @@ function schlage(x, y) {
   b.schlagNachUnten = y * BLOCK > b.y + BERGMANN_HOEHE - 2;
   const mx = x * BLOCK + BLOCK / 2, my = y * BLOCK + BLOCK / 2;
   if (art === LEITER) { nimmLeiter(x, y); return; }        // Leiter abbauen: kostet keine Haltbarkeit
-  if (blockArt.haerte > hacke.stufe) {                     // zu hart: die Hacke prallt ab
+  const haerte = haerteBei(x, y, art);
+  // Krümel in den Farben des Blocks (Erze liegen im Gestein ihrer Schicht)
+  const krumelArt = blockArt.sprenkel ? { farbe: gesteinBei(x, y).farbe, sprenkel: blockArt.sprenkel } : blockArt;
+  if (haerte > hacke.stufe) {                              // zu hart: die Hacke prallt ab
     funken(mx, my, 8);
     schwebeText(mx, my - 10, 'Kling!', '#fff6b0');
     meldung(art === FELSWAND ? 'Die Felswand ist unzerstörbar.'
       : art === FUNDAMENT ? 'Das Fundament trägt das Haus. Hier wird nicht gegraben!'
-      : 'Zu hart! Dafür brauchst du eine bessere Hacke vom Schmied.');
+      : `Zu hart! Hier brauchst du eine Hacke der Stufe ${haerte} vom Schmied.`);
     return;
   }
   if (hacke.haltbarkeit <= 0) {                            // stumpf: kein Schaden mehr
@@ -86,14 +89,15 @@ function schlage(x, y) {
   }
   const schluessel = x + ',' + y;
   const neu = (schaden.get(schluessel) || 0) + hacke.staerke;
-  krumelWolke(mx, my, blockArt, 4);
-  if (neu < lebenspunkte(art)) { schaden.set(schluessel, neu); return; }
+  krumelWolke(mx, my, krumelArt, 4);
+  if (neu < lebenspunkte(x, y, art)) { schaden.set(schluessel, neu); return; }
   // Block zerbricht
   schaden.delete(schluessel);
   setzeBlock(x, y, LUFT);
   gegraben.push([x, y]);
   brockenFallenLassen(x, y, art);
-  krumelWolke(mx, my, blockArt, 14);
+  krumelWolke(mx, my, krumelArt, 14);
+  entdecke(art);
   hacke.haltbarkeit--;
   zeigeHacke();
   if (hacke.haltbarkeit === 0) meldung('Deine Hacke ist stumpf! Zurück nach oben zum Schmied.');
@@ -105,7 +109,7 @@ function zeichneRisse() {
   ctx.strokeStyle = 'rgba(20,14,10,0.85)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
   for (const [schluessel, s] of schaden) {
     const [x, y] = schluessel.split(',').map(Number);
-    const anteil = s / lebenspunkte(holeBlock(x, y));
+    const anteil = s / lebenspunkte(x, y, holeBlock(x, y));
     const risse = anteil < 0.34 ? 1 : anteil < 0.67 ? 2 : 3;    // 1, 2 oder 3 Risslinien
     const bx = x * BLOCK, by = y * BLOCK;
     ctx.beginPath();

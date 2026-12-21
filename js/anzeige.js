@@ -68,15 +68,35 @@ function leisteMessen() {
 
 const tiefeEl = document.getElementById('tiefe');
 const infoEl = document.getElementById('info');
-let letzteTiefe = -1;
+let letzteTiefe = -1, letzteSchicht = -1;
+// In welcher Schicht steckt der Bergmann gerade?
+function bergmannSchicht() {
+  const x = Math.floor((bergmann.x + BERGMANN_BREITE / 2) / BLOCK);
+  return schichtNr(x, Math.max(0, bergmannTiefe() - 1));
+}
 function zeigeTiefe() {
-  const m = bergmannTiefe();
-  if (m === letzteTiefe) return;
-  letzteTiefe = m;
+  const m = bergmannTiefe(), nr = bergmannSchicht();
+  if (m === letzteTiefe && nr === letzteSchicht) return;
+  // Tiefer in eine neue Schicht? Dann erscheint ihr Name groß in der Mitte.
+  if (letzteSchicht >= 0 && nr > letzteSchicht) zeigeSchichtName(nr);
+  letzteTiefe = m; letzteSchicht = nr;
   rekord = Math.max(rekord, m);
   if (hacke.haltbarkeit === 0 || rucksackVoll()) zeigeHacke();   // Seil-Knopf erscheint oder verschwindet
-  tiefeEl.innerHTML = `<b>${m} m</b> <small>Rekord ${rekord} m</small>`;
+  tiefeEl.innerHTML = `<b>${m} m</b> <small>${SCHICHTEN[nr].name} · Rekord ${rekord} m</small>`;
 }
+// Großer Schichtname in der Mitte, der langsam verblasst
+const schichtNameEl = document.getElementById('schichtName');
+function zeigeSchichtName(nr) {
+  const sch = SCHICHTEN[nr], haerte = BLOECKE[sch.gestein].haerte;
+  const zuHart = haerte > hacke.stufe;
+  schichtNameEl.innerHTML = `<b>${sch.name}</b><small>${zuHart
+    ? `Zu hart für deine Hacke – du brauchst Stufe ${haerte}!`
+    : `Härte ${haerte} · ab ${nr * SCHICHT_DICKE} m`}</small>`;
+  schichtNameEl.className = 'schichtName' + (zuHart ? ' zuHart' : '');
+  void schichtNameEl.offsetWidth;                        // Animation neu starten
+  schichtNameEl.classList.add('zeigen');
+}
+
 function zeigeInfo() {
   let text = `Welt Nr. ${samen} · ${abschnitte.size} Abschnitte erzeugt`;
   if (zeiger) {
@@ -85,9 +105,20 @@ function zeigeInfo() {
   }
   infoEl.textContent = text;
 }
+// ---------- Legende: nur, was man schon entdeckt hat ----------
+const entdeckt = new Set(AM_ANFANG_BEKANNT);
+function entdecke(art) {
+  if (!LEGENDE.includes(art) || entdeckt.has(art)) return;
+  entdeckt.add(art);
+  zeigeLegende();
+  leisteMessen();
+  const wert = BLOECKE[art].wert;
+  meldung(`Neu entdeckt: ${BLOECKE[art].name}! (${wert} ${wert === 1 ? 'Münze' : 'Münzen'} beim Händler)`, true);
+}
 function zeigeLegende() {
-  document.getElementById('legende').innerHTML = LEGENDE.map(a => {
+  const bekannt = LEGENDE.filter(a => entdeckt.has(a)), fehlen = LEGENDE.length - bekannt.length;
+  document.getElementById('legende').innerHTML = bekannt.map(a => {
     const b = BLOECKE[a];
     return `<span><i style="background:${b.farbe}">${b.sprenkel ? `<em style="background:${b.sprenkel}"></em>` : ''}</i>${b.name}</span>`;
-  }).join('');
+  }).join('') + (fehlen ? `<span class="unbekannt"><i>?</i>${fehlen} unbekannt</span>` : '');
 }

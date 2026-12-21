@@ -15,10 +15,12 @@ function zeichneBlock(c, art, bx, by, x, y) {
   if (art === LEITER) zeichneLeiter(c, bx, by);
   if (!b.farbe) return;                                     // Luft: nichts weiter zeichnen
   if (art === FUNDAMENT) { zeichneFundament(c, bx, by, x); return; }
-  // Stein wird mit der Tiefe langsam dunkler
-  const tiefe = art === ERDE || art === GRAS || art === FELSWAND ? 0 : Math.max(0, y);
-  const f = (1 - Math.min(0.3, tiefe / 700)) * (0.95 + streu(x, y, 1) * 0.1);
-  const [r, g, bl] = b.rgb;
+  // Stein wird innerhalb seiner Schicht mit der Tiefe etwas dunkler
+  const tiefe = art === ERDE || art === GRAS || art === FELSWAND ? 0
+    : Math.min(SCHICHT_DICKE, Math.max(0, y - schichtNr(x, y) * SCHICHT_DICKE));
+  const f = (1 - tiefe / SCHICHT_DICKE * 0.18) * (0.95 + streu(x, y, 1) * 0.1);
+  // Erze liegen im Gestein ihrer Schicht
+  const [r, g, bl] = b.sprenkel ? gesteinBei(x, y).rgb : b.rgb;
   c.fillStyle = rgbText(r * f, g * f, bl * f);
   c.fillRect(bx, by, BLOCK, BLOCK);
 
@@ -42,9 +44,10 @@ function zeichneBlock(c, art, bx, by, x, y) {
 
 // Hintergrund eines Gangs: dunkle Erde oder dunkler Fels, oben ein Schatten
 function zeichneGang(c, bx, by, x, y) {
-  const erde = y <= erdGrenze(x);
-  const f = (1 - Math.min(0.35, y / 600)) * (0.92 + streu(x, y, 3) * 0.16);
-  c.fillStyle = erde ? rgbText(62 * f, 43 * f, 29 * f) : rgbText(52 * f, 49 * f, 47 * f);
+  const f = 0.92 + streu(x, y, 3) * 0.16;
+  // Hintergrund = Farbe von Erde oder Gestein der Schicht, aber viel dunkler
+  const [r, g, bl] = y <= erdGrenze(x) ? BLOECKE[ERDE].rgb : gesteinBei(x, y).rgb;
+  c.fillStyle = rgbText(r * 0.45 * f, g * 0.45 * f, bl * 0.45 * f);
   c.fillRect(bx, by, BLOCK, BLOCK);
   for (let k = 0; k < 5; k++) {
     c.fillStyle = 'rgba(0,0,0,0.22)';

@@ -26,14 +26,6 @@ const WELT_BREITE = 48;        // so viele Blöcke ist die Welt breit
 const ABSCHNITT_HOEHE = 32;    // so viele Zeilen hat ein Abschnitt
 const HIMMEL_HOEHE = 14;       // so viele Blöcke Himmel über der Grasnarbe
 const ERDE_DICKE = 3;          // so viele Zeilen Erde unter dem Gras
-const ERZ_ANTEIL = {           // wie oft ein Steinblock ein Erz ist (0.04 = 4 %)
-  kohle: 0.04,
-  kupfer: 0.02,
-  zinn: 0.02,
-  eisen: 0.015
-};
-const ZINN_AB = 20;            // Zinn gibt es erst ab dieser Tiefe (Meter)
-const EISEN_AB = 40;           // Eisen gibt es erst ab dieser Tiefe (Meter)
 const MULDEN = 4;              // so viele kleine Mulden hat die Wiese
 const MIN_ZOOM = 0.25, MAX_ZOOM = 3;
 
@@ -61,7 +53,10 @@ const HACKEN = [
   { name: 'Alte Hacke',  stufe: 1, staerke: 1, haltbarkeit: 10, preis: 0,   kopf: '#9aa1a6' },
   { name: 'Kupferhacke', stufe: 2, staerke: 2, haltbarkeit: 20, preis: 25,  kopf: '#e07a3c' },
   { name: 'Zinnhacke',   stufe: 2, staerke: 3, haltbarkeit: 30, preis: 80,  kopf: '#cfe0ea' },
-  { name: 'Eisenhacke',  stufe: 3, staerke: 4, haltbarkeit: 45, preis: 200, kopf: '#5d6166' }
+  { name: 'Eisenhacke',  stufe: 3, staerke: 4, haltbarkeit: 45, preis: 200, kopf: '#5d6166' },
+  { name: 'Stahlhacke',  stufe: 4, staerke: 6, haltbarkeit: 70, preis: 600, kopf: '#aeb6bf' },
+  { name: 'Goldhacke',   stufe: 5, staerke: 8, haltbarkeit: 100, preis: 1500, kopf: '#f5c542' },
+  { name: 'Rubinhacke',  stufe: 6, staerke: 11, haltbarkeit: 140, preis: 4000, kopf: '#d6243a' }
 ];
 const SCHLAG_PAUSE = 0.28;            // Sekunden zwischen zwei Schlägen
 
@@ -75,26 +70,56 @@ const START_LEITERN = 10;             // so viele Leitern hat der Bergmann zu Be
 // ---------- Blockarten ----------
 // farbe:    Grundfarbe des Blocks (null = unsichtbar)
 // sprenkel: Farbe der Erzkörnchen (nur bei Erzen)
-// haerte:   wie hart der Block ist (ab Abend 3)
+// haerte:   wie hart der Block ist (ab Abend 3). Erze sind mindestens so hart wie das Gestein ihrer Schicht.
 // wert:     so viele Münzen bringt er beim Händler (ab Abend 5)
 // fest:     kann man hindurchlaufen? (ab Abend 2)
 // fund:     wie oft der Block einen Brocken für den Rucksack fallen lässt (1 = immer, 0.3 = 30 %)
-const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8, FUNDAMENT = 9, LEITER = 10;
+// ab:       erst ab dieser Tiefe gibt es dieses Erz (Meter)
+const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8,
+  FUNDAMENT = 9, LEITER = 10, SILBER = 11, GOLD = 12, RUBIN = 13, SMARAGD = 14,
+  LEHM = 15, GRAUFELS = 16, TIEFSTEIN = 17, BASALT = 18, SCHIEFER = 19;
 const BLOECKE = [
-  { name: 'Luft',     farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,  fest: false, fund: 0   },
-  { name: 'Erde',     farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,  fest: true,  fund: 0   },
-  { name: 'Stein',    farbe: '#7d7b78', sprenkel: null,      haerte: 1,  wert: 1,  fest: true,  fund: 0.3 },
-  { name: 'Kohle',    farbe: '#7d7b78', sprenkel: '#1f1c1a', haerte: 1,  wert: 3,  fest: true,  fund: 1   },
-  { name: 'Kupfer',   farbe: '#7d7b78', sprenkel: '#e07a3c', haerte: 1,  wert: 6,  fest: true,  fund: 1   },
-  { name: 'Zinn',     farbe: '#7d7b78', sprenkel: '#cfe0ea', haerte: 1,  wert: 9,  fest: true,  fund: 1   },
-  { name: 'Gras',     farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,  fest: true,  fund: 0   },
-  { name: 'Felswand', farbe: '#3d3532', sprenkel: null,      haerte: 99, wert: 0,  fest: true,  fund: 0   },
-  { name: 'Eisen',    farbe: '#7d7b78', sprenkel: '#a4482c', haerte: 2,  wert: 15, fest: true,  fund: 1   },
-  { name: 'Fundament',farbe: '#8d8478', sprenkel: null,      haerte: 99, wert: 0,  fest: true,  fund: 0   },
-  { name: 'Leiter',   farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,  fest: false, fund: 0   }
+  { name: 'Luft',        farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   },
+  { name: 'Erde',        farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,   fest: true,  fund: 0   },
+  { name: 'Stein',       farbe: '#7d7b78', sprenkel: null,      haerte: 1,  wert: 1,   fest: true,  fund: 0.3 },
+  { name: 'Kohle',       farbe: '#7d7b78', sprenkel: '#1f1c1a', haerte: 1,  wert: 3,   fest: true,  fund: 1   },
+  { name: 'Kupfer',      farbe: '#7d7b78', sprenkel: '#e07a3c', haerte: 1,  wert: 6,   fest: true,  fund: 1   },
+  { name: 'Zinn',        farbe: '#7d7b78', sprenkel: '#b9cdd8', haerte: 1,  wert: 9,   fest: true,  fund: 1, ab: 20 },
+  { name: 'Gras',        farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,   fest: true,  fund: 0   },
+  { name: 'Felswand',    farbe: '#3d3532', sprenkel: null,      haerte: 99, wert: 0,   fest: true,  fund: 0   },
+  { name: 'Eisen',       farbe: '#7d7b78', sprenkel: '#a4482c', haerte: 2,  wert: 15,  fest: true,  fund: 1, ab: 40 },
+  { name: 'Fundament',   farbe: '#8d8478', sprenkel: null,      haerte: 99, wert: 0,   fest: true,  fund: 0   },
+  { name: 'Leiter',      farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   },
+  { name: 'Silber',      farbe: '#7d7b78', sprenkel: '#f4f7fb', haerte: 2,  wert: 30,  fest: true,  fund: 1, ab: 60 },
+  { name: 'Gold',        farbe: '#7d7b78', sprenkel: '#f5c542', haerte: 3,  wert: 60,  fest: true,  fund: 1, ab: 110 },
+  { name: 'Rubin',       farbe: '#7d7b78', sprenkel: '#e0283f', haerte: 4,  wert: 110, fest: true,  fund: 1, ab: 160 },
+  { name: 'Smaragd',     farbe: '#7d7b78', sprenkel: '#2fd07a', haerte: 5,  wert: 180, fest: true,  fund: 1, ab: 210 },
+  { name: 'Lehm',        farbe: '#b0714a', sprenkel: null,      haerte: 2,  wert: 1,   fest: true,  fund: 0.3 },
+  { name: 'Grauer Fels', farbe: '#666c74', sprenkel: null,      haerte: 3,  wert: 2,   fest: true,  fund: 0.3 },
+  { name: 'Tiefstein',   farbe: '#56495a', sprenkel: null,      haerte: 4,  wert: 3,   fest: true,  fund: 0.3 },
+  { name: 'Basalt',      farbe: '#3a3c42', sprenkel: null,      haerte: 5,  wert: 4,   fest: true,  fund: 0.3 },
+  { name: 'Schiefer',    farbe: '#3d4a57', sprenkel: null,      haerte: 6,  wert: 5,   fest: true,  fund: 0.3 }
 ];
-// Diese Blöcke stehen in der Legende oben in der Leiste
-const LEGENDE = [ERDE, STEIN, KOHLE, KUPFER, ZINN, EISEN];
+
+// ---------- Gesteinsschichten (zum Drehen!) ----------
+// Alle SCHICHT_DICKE Meter beginnt eine neue Schicht. Die Grenze ist leicht gewellt.
+// gestein: woraus die Schicht besteht – seine Härte bestimmt, welche Hacke man braucht
+// erze:    welche Erze darin stecken und wie oft (0.02 = 2 % der Blöcke)
+// Unter der letzten Schicht geht es mit ihr immer weiter.
+const SCHICHT_DICKE = 50;
+const SCHICHTEN = [
+  { name: 'Mutterboden',    gestein: STEIN,     erze: [[KOHLE, 0.04], [KUPFER, 0.02], [ZINN, 0.02], [EISEN, 0.015]] },
+  { name: 'Lehmschicht',    gestein: LEHM,      erze: [[KOHLE, 0.03], [KUPFER, 0.015], [ZINN, 0.02], [EISEN, 0.025], [SILBER, 0.015]] },
+  { name: 'Grauer Fels',    gestein: GRAUFELS,  erze: [[KOHLE, 0.02], [EISEN, 0.03], [SILBER, 0.02], [GOLD, 0.012]] },
+  { name: 'Tiefstein',      gestein: TIEFSTEIN, erze: [[EISEN, 0.02], [SILBER, 0.02], [GOLD, 0.015], [RUBIN, 0.01]] },
+  { name: 'Basalt',         gestein: BASALT,    erze: [[SILBER, 0.015], [GOLD, 0.015], [RUBIN, 0.012], [SMARAGD, 0.008]] },
+  { name: 'Schieferkeller', gestein: SCHIEFER,  erze: [[GOLD, 0.015], [RUBIN, 0.015], [SMARAGD, 0.012]] }
+];
+
+// Diese Blöcke können in der Legende oben stehen – aber erst, wenn man sie entdeckt hat
+const LEGENDE = [ERDE, STEIN, LEHM, GRAUFELS, TIEFSTEIN, BASALT, SCHIEFER,
+  KOHLE, KUPFER, ZINN, EISEN, SILBER, GOLD, RUBIN, SMARAGD];
+const AM_ANFANG_BEKANNT = [ERDE, STEIN, KOHLE, KUPFER, ZINN, EISEN];
 
 // ---------- Der Rucksack (zum Drehen!) ----------
 const RUCKSACK_PLAETZE = 8;    // so viele Plätze hat der Rucksack

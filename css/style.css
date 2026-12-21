@@ -193,7 +193,7 @@ svg.leiterbild{width:20px;height:24px;fill:#c08a4e;flex:none}
 /* Baumenü unten rechts: einklappbar, Leiter mit Anzahl */
 .baumenue{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 58px);bottom:max(12px,env(safe-area-inset-bottom));
   background:linear-gradient(var(--holz2),var(--holz));border-radius:10px;padding:6px;box-shadow:0 2px 10px #0008;
-  display:flex;flex-direction:column;gap:6px;width:132px}
+  display:flex;flex-direction:column;gap:6px;width:156px}
 .bauKopf{background:#0005;color:var(--tinte);box-shadow:none;min-height:32px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
 .bauKopf::after{content:"▾";font-size:12px}
 .baumenue.zu .bauKopf::after{content:"▸"}
@@ -234,3 +234,19 @@ body.finger .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px)}
 .baumenue.an .bauTeil svg{fill:#173a0c}
 body.finger .baumenue.an .bauTeil{box-shadow:0 3px 0 #2f6b1f,0 0 16px #9be07a}
 @media (hover:none) and (pointer:coarse){.baumenue.an .bauTeil{box-shadow:0 3px 0 #2f6b1f,0 0 16px #9be07a}}
+
+/* Unbekannte Erze in der Legende */
+.legende .unbekannt{opacity:.7;font-style:italic}
+.legende .unbekannt i{background:#0006;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
+
+/* Großer Schichtname in der Mitte, der verblasst */
+.schichtName{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;
+  display:flex;flex-direction:column;gap:2px;text-shadow:0 2px 10px #000,0 0 3px #000}
+.schichtName b{font-size:clamp(34px,7vw,64px);font-weight:800;color:var(--lampe);line-height:1}
+.schichtName small{font-size:clamp(16px,2.5vw,22px);font-weight:800}
+.schichtName.zuHart small{color:#ffb3a3}
+.schichtName.zeigen{animation:schichtEin 3.2s ease-out}
+@keyframes schichtEin{0%{opacity:0;transform:translate(-50%,-40%) scale(.9)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){@keyframes schichtEin{0%,80%{opacity:1}100%{opacity:0}}}
+.waren li.zuteuer{opacity:.6}
+.waren .name small.reicht{color:var(--lampe);opacity:1;font-weight:700}

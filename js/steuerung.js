@@ -131,6 +131,8 @@ function startNeueWelt(nr) {
   nimmHacke(0); zeigeHacke();
   muenzen = 0; zeigeMuenzen();
   leitern = START_LEITERN; gesetzteLeitern.clear(); zeigeBaumenue();
+  entdeckt.clear(); AM_ANFANG_BEKANNT.forEach(a => entdeckt.add(a)); zeigeLegende(); leisteMessen();
+  letzteSchicht = -1;
   schliesseLaden();
   zeigeInfo();
 }

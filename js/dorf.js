@@ -71,7 +71,7 @@ function waren() {
 function haendlerFenster() {
   const liste = waren();
   const summe = liste.reduce((s, w) => s + w.anzahl * BLOECKE[w.art].wert, 0);
-  const preise = LEGENDE.filter(a => BLOECKE[a].wert > 0)
+  const preise = LEGENDE.filter(a => entdeckt.has(a) && BLOECKE[a].wert > 0)
     .map(a => `<span>${blockBild(a)}${BLOECKE[a].wert}</span>`).join('');
   return kopf('Händler') + (liste.length
     ? `<p class="sagt">„Glück auf! Zeig mal, was du gefunden hast.“</p>
@@ -85,6 +85,12 @@ function haendlerFenster() {
     `<p class="preise"><b>Ich zahle pro Stück:</b> ${preise}</p>`;
 }
 
+// Bis wohin kommt man mit einer Hacke dieser Stufe? Bis zur ersten Schicht, deren Gestein zu hart ist.
+function reichtBis(stufe) {
+  const n = SCHICHTEN.findIndex(sch => BLOECKE[sch.gestein].haerte > stufe);
+  if (n < 0) return 'schafft alle Schichten';
+  return `reicht bis ${n * SCHICHT_DICKE} m · ${SCHICHTEN[n - 1].name}`;
+}
 function schmiedFenster() {
   const scharf = hacke.haltbarkeit >= hacke.maxHaltbarkeit;
   const reihen = HACKEN.map((h, i) => {
@@ -93,8 +99,10 @@ function schmiedFenster() {
     else if (i < hacke.nr) rechts = '<span class="alt">✓</span>';
     else if (muenzen >= h.preis) rechts = `<button type="button" data-aktion="kaufen" data-nr="${i}">${h.preis} <i class="muenze"></i></button>`;
     else rechts = `<span class="fehlt"><span>${h.preis} <i class="muenze"></i></span><small>noch ${h.preis - muenzen}</small></span>`;
-    return `<li class="${i === hacke.nr ? 'jetzt' : ''}"><i class="hackenkopf" style="background:${h.kopf}"></i>
-      <span class="name">${h.name}<small>Stufe ${h.stufe} · Stärke ${h.staerke} · hält ${h.haltbarkeit} Blöcke</small></span>${rechts}</li>`;
+    const klasse = i === hacke.nr ? 'jetzt' : i > hacke.nr && muenzen < h.preis ? 'zuteuer' : '';
+    return `<li class="${klasse}"><i class="hackenkopf" style="background:${h.kopf}"></i>
+      <span class="name">${h.name}<small>Stufe ${h.stufe} · Stärke ${h.staerke} · hält ${h.haltbarkeit} Blöcke</small>
+      <small class="reicht">${reichtBis(h.stufe)}</small></span>${rechts}</li>`;
   }).join('');
   return kopf('Schmied') +
     `<p class="sagt">„Glück auf! Gib mal deine Hacke her.“</p>

@@ -39,6 +39,22 @@ function setzeBlock(x, y, art) {
 }
 
 // ---------- Weltgenerator ----------
+// In welcher Schicht liegt dieser Block? Die Grenzen sind gewellt: mal ein paar Meter höher, mal tiefer.
+const schichtGrenze = (n, x) => SCHICHT_DICKE * n + Math.round(3 * Math.sin(x * 0.25 + n * 2) + Math.sin(x * 0.7 + n));
+function schichtNr(x, y) {
+  let n = 0;
+  while (n + 1 < SCHICHTEN.length && y >= schichtGrenze(n + 1, x)) n++;
+  return n;
+}
+// Grundfarbe eines Erzblocks ist die Farbe des Gesteins seiner Schicht
+const gesteinBei = (x, y) => BLOECKE[SCHICHTEN[schichtNr(x, y)].gestein];
+// Wie hart ist der Block hier wirklich? Ein Erz ist mindestens so hart wie das Gestein drumherum.
+function haerteBei(x, y, art) {
+  const b = BLOECKE[art];
+  if (!b.sprenkel) return b.haerte;
+  return Math.max(b.haerte, gesteinBei(x, y).haerte);
+}
+
 // Bis zu welcher Tiefe reicht die Erde in dieser Spalte? Mal etwas tiefer, mal flacher.
 function erdGrenze(x) {
   const r = streu(x, 0, 99);
@@ -67,13 +83,15 @@ function waehleBlock(x, y, zufall) {
   if (y === 0 && unterHaus(x)) return FUNDAMENT;      // die Häuser stehen auf festem Stein
   if (y === mulde) return GRAS;
   if (y <= erdGrenze(x)) return ERDE;
+  // Erze der Schicht auswürfeln, sonst ist es das Gestein der Schicht
+  const schicht = SCHICHTEN[schichtNr(x, y)];
   const r = zufall();
-  if (r < ERZ_ANTEIL.kohle) return KOHLE;
-  if (r < ERZ_ANTEIL.kohle + ERZ_ANTEIL.kupfer) return KUPFER;
-  const bisZinn = ERZ_ANTEIL.kohle + ERZ_ANTEIL.kupfer + ERZ_ANTEIL.zinn;
-  if (y >= ZINN_AB && r < bisZinn) return ZINN;
-  if (y >= EISEN_AB && r >= bisZinn && r < bisZinn + ERZ_ANTEIL.eisen) return EISEN;
-  return STEIN;
+  let summe = 0;
+  for (const [art, anteil] of schicht.erze) {
+    summe += anteil;
+    if (r < summe) return y >= (BLOECKE[art].ab || 0) ? art : schicht.gestein;
+  }
+  return schicht.gestein;
 }
 
 // Ein Abschnitt entsteht immer gleich aus Samen und Abschnittsnummer.

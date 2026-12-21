@@ -166,6 +166,12 @@ function zeichneTiefenmarken(oben, unten) {
     ctx.fillRect(gross ? -44 : -24, y - 1, gross ? 40 : 20, 2);
     ctx.font = (gross ? '800 22px' : '600 16px') + ' "Alegreya Sans", sans-serif';
     ctx.fillText(m + ' m', gross ? -50 : -30, y);
+    // An jeder Schichtgrenze steht der Name der neuen Schicht
+    const n = m / SCHICHT_DICKE;
+    if (Number.isInteger(n) && n < SCHICHTEN.length) {
+      ctx.font = '700 15px "Alegreya Sans", sans-serif'; ctx.fillStyle = '#e9b44c';
+      ctx.fillText(SCHICHTEN[n].name, -50, y + 20);
+    }
   }
 }
 
