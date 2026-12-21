@@ -31,6 +31,14 @@ function starte(gespeichert) {
     if (gespeichert.hacke) { nimmHacke(Math.min(gespeichert.hacke.nr || 0, HACKEN.length - 1)); hacke.haltbarkeit = Math.min(hacke.maxHaltbarkeit, gespeichert.hacke.haltbarkeit ?? hacke.maxHaltbarkeit); }
     muenzen = gespeichert.muenzen || 0;
     for (const a of gespeichert.entdeckt || []) entdeckt.add(a);
+    fackeln = gespeichert.fackeln ?? START_FACKELN;
+    for (const s of gespeichert.gesetzteFackeln || []) {
+      const [x, y] = s.split(',').map(Number);
+      if (holeBlock(x, y) === LUFT) { setzeBlock(x, y, FACKEL); gesetzteFackeln.add(s); }
+    }
+    lampeNr = Math.min(gespeichert.lampeNr || 0, LAMPEN.length - 1);
+    // Gegrabene Gänge und ihre Wände gelten als schon gesehen
+    for (const [x, y] of gegraben) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) merkeGesehen(x + dx, y + dy);
     leitern = gespeichert.leitern ?? START_LEITERN;
     for (const s of gespeichert.gesetzteLeitern || []) {
       const [x, y] = s.split(',').map(Number);
@@ -58,5 +66,6 @@ const hot = window.claude && window.claude.hot;
 if (hot) hot.snapshot(() => ({ samen, cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
   bergmann: { x: bergmann.x, y: bergmann.y, blick: bergmann.blick }, rekord,
   gegraben, hacke: { nr: hacke.nr, haltbarkeit: hacke.haltbarkeit }, rucksack, muenzen,
-  leitern, gesetzteLeitern: [...gesetzteLeitern], entdeckt: [...entdeckt] }));
+  leitern, gesetzteLeitern: [...gesetzteLeitern], entdeckt: [...entdeckt],
+  fackeln, gesetzteFackeln: [...gesetzteFackeln], lampeNr }));
 if (hot && hot.ready) hot.ready(starte); else starte(hot && hot.data);

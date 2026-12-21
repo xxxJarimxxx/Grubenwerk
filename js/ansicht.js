@@ -146,10 +146,12 @@ function draw(zeit) {
     }
   }
   if (oben < 8) { zeichneOberflaeche(links, rechts); zeichneDorf(zeit); }
-  zeichneTiefenmarken(oben, unten);
   zeichneGlitzern(links, rechts, oben, unten, zeit);
   zeichneRisse();
   zeichneBrocken(zeit);
+  zeichneDunkelheit(links, rechts, oben, unten, zeit);   // unter Tage wird es dunkel (licht.js)
+  zeichneTiefenmarken(oben, unten);
+  zeichneFlammen(zeit);
   zeichneBergmann(bergmann);
   zeichneKrumen();
   if (zeiger) zeichneZeiger();

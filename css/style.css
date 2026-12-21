@@ -202,8 +202,8 @@ svg.leiterbild{width:20px;height:24px;fill:#c08a4e;flex:none}
 .bauTeil svg{width:20px;height:24px;fill:var(--holz);grid-row:span 2}
 .bauTeil b{font-size:18px}
 .bauTeil small{grid-column:2 / span 2;font-size:11px;font-weight:600;opacity:.7}
-.baumenue.leer .bauTeil{background:#7a6a55;color:#f6ecd9cc;box-shadow:none}
-.baumenue.leer .bauTeil svg{fill:#f6ecd9aa}
+.bauTeil.leer{background:#7a6a55;color:#f6ecd9cc;box-shadow:none}
+.bauTeil.leer svg{fill:#f6ecd9aa}
 /* Mit dem Finger: nur ein runder Leiter-Knopf über der Sprungtaste */
 body.finger .baumenue{right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px);
   width:auto;padding:0;background:none;box-shadow:none}
@@ -230,10 +230,10 @@ body.finger .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px)}
 @media (max-width:1000px) and (hover:hover){.baumenue{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px)}}
 
 /* Leiterbau eingeschaltet: Knopf leuchtet grün */
-.baumenue.an .bauTeil{background:#6fc24a;color:#173a0c;box-shadow:0 2px 0 #2f6b1f,0 0 14px #9be07a}
-.baumenue.an .bauTeil svg{fill:#173a0c}
-body.finger .baumenue.an .bauTeil{box-shadow:0 3px 0 #2f6b1f,0 0 16px #9be07a}
-@media (hover:none) and (pointer:coarse){.baumenue.an .bauTeil{box-shadow:0 3px 0 #2f6b1f,0 0 16px #9be07a}}
+.bauTeil.an{background:#6fc24a;color:#173a0c;box-shadow:0 2px 0 #2f6b1f,0 0 14px #9be07a}
+.bauTeil.an svg{fill:#173a0c}
+body.finger .bauTeil.an{box-shadow:0 3px 0 #2f6b1f,0 0 16px #9be07a}
+@media (hover:none) and (pointer:coarse){.bauTeil.an{box-shadow:0 3px 0 #2f6b1f,0 0 16px #9be07a}}
 
 /* Unbekannte Erze in der Legende */
 .legende .unbekannt{opacity:.7;font-style:italic}
@@ -250,3 +250,16 @@ body.finger .baumenue.an .bauTeil{box-shadow:0 3px 0 #2f6b1f,0 0 16px #9be07a}
 @media (prefers-reduced-motion:reduce){@keyframes schichtEin{0%,80%{opacity:1}100%{opacity:0}}}
 .waren li.zuteuer{opacity:.6}
 .waren .name small.reicht{color:var(--lampe);opacity:1;font-weight:700}
+
+/* Zwei Bauteile: Leiterbau und Fackel. Mit dem Finger nebeneinander als runde Knöpfe. */
+.bauTeile{display:flex;flex-direction:column;gap:6px}
+.bauTeil svg.fackelbild{fill:none}
+body.finger .bauTeile{flex-direction:row-reverse;gap:12px}
+@media (hover:none) and (pointer:coarse){.bauTeile{flex-direction:row-reverse;gap:12px}}
+body.finger .baumenue.zu .bauTeile{display:flex}
+@media (hover:none) and (pointer:coarse){.baumenue.zu .bauTeile{display:flex}}
+body.finger .handeln{left:max(14px,env(safe-area-inset-left));transform:none}
+body.finger .handeln:active{transform:translateY(2px)}
+@media (hover:none) and (pointer:coarse){.handeln{left:max(14px,env(safe-area-inset-left));transform:none}.handeln:active{transform:translateY(2px)}}
+i.lampenbild{flex:none;width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle,#fff6b0 0 20%,rgba(255,220,120,calc(.35 + var(--weite) * .5)) 21%,transparent calc(30% + var(--weite) * 40%))}

@@ -101,7 +101,8 @@ function zeigeInfo() {
   let text = `Welt Nr. ${samen} · ${abschnitte.size} Abschnitte erzeugt`;
   if (zeiger) {
     const art = holeBlock(zeiger.x, zeiger.y);
-    if (art !== LUFT) text = `${BLOECKE[art].name} in ${Math.max(0, zeiger.y)} m Tiefe · ` + text;
+    if (imDunkeln(zeiger.x, zeiger.y)) text = `Dunkel – hier warst du noch nicht · ` + text;
+    else if (art !== LUFT) text = `${BLOECKE[art].name} in ${Math.max(0, zeiger.y)} m Tiefe · ` + text;
   }
   infoEl.textContent = text;
 }

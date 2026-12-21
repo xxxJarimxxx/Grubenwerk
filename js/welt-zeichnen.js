@@ -11,8 +11,9 @@ BLOECKE.forEach(b => { if (b.farbe) b.rgb = hexZuRgb(b.farbe); });
 function zeichneBlock(c, art, bx, by, x, y) {
   const b = BLOECKE[art];
   // Gegrabene Gänge bekommen einen dunklen Hintergrund, damit sie anders aussehen als Himmel
-  if ((art === LUFT || art === LEITER) && y >= muldenTiefe(x)) zeichneGang(c, bx, by, x, y);
+  if ((art === LUFT || art === LEITER || art === FACKEL) && y >= muldenTiefe(x)) zeichneGang(c, bx, by, x, y);
   if (art === LEITER) zeichneLeiter(c, bx, by);
+  if (art === FACKEL) zeichneFackelStiel(c, bx, by);
   if (!b.farbe) return;                                     // Luft: nichts weiter zeichnen
   if (art === FUNDAMENT) { zeichneFundament(c, bx, by, x); return; }
   // Stein wird innerhalb seiner Schicht mit der Tiefe etwas dunkler
@@ -53,7 +54,7 @@ function zeichneGang(c, bx, by, x, y) {
     c.fillStyle = 'rgba(0,0,0,0.22)';
     c.fillRect(bx + 2 + Math.floor(streu(x, y, 110 + k) * (BLOCK - 7)), by + 2 + Math.floor(streu(x, y, 120 + k) * (BLOCK - 6)), 4, 2);
   }
-  if (holeBlock(x, y - 1) !== LUFT && holeBlock(x, y - 1) !== LEITER) {     // Schatten unter der Decke
+  if (istFest(x, y - 1)) {     // Schatten unter der Decke
     c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(bx, by, BLOCK, 5);
   }
 }
@@ -68,6 +69,13 @@ function zeichneLeiter(c, bx, by) {
     c.fillStyle = '#4a2e18'; c.fillRect(bx + 8, s + by + 1, BLOCK - 16, 3);
     c.fillStyle = '#d9a265'; c.fillRect(bx + 8, s + by, BLOCK - 16, 2);
   }
+}
+
+// Fackel an der Wand: Halter und Holzstiel (die Flamme flackert und wird in licht.js gemalt)
+function zeichneFackelStiel(c, bx, by) {
+  c.fillStyle = '#3b3f45'; c.fillRect(bx + 12, by + 22, 8, 3);       // eiserner Halter
+  c.fillStyle = '#6b4325'; c.fillRect(bx + 14, by + 10, 4, 14);      // Stiel
+  c.fillStyle = '#2b1a10'; c.fillRect(bx + 13, by + 8, 6, 4);        // verkohlter Kopf
 }
 
 // Fundament unter den Häusern: gemauerte Steine mit Mörtelfugen

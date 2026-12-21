@@ -10,7 +10,8 @@
 //   graben.js           Spitzhacke: zuschlagen, Risse, Haltbarkeit, Härte, Krümel
 //   rucksack.js         Brocken, die in den Rucksack fliegen, Rucksack mit Plätzen, Glitzern der Erze
 //   dorf.js             das Dorf an der Oberfläche: Händler, Schmied, Münzen, Ladenfenster
-//   bauen.js            Leitern setzen und abbauen, das Baumenü
+//   bauen.js            Leitern und Fackeln setzen und abbauen, das Baumenü
+//   licht.js            Dunkelheit, Helmlampe, Fackeln, schon gesehene Blöcke
 //   ansicht.js          Kamera, Himmel, Hauptzeichnung draw()
 //   anzeige.js          Tiefe, Hacke, Meldungen, Info, Legende
 //   steuerung.js        Maus, Finger, Mausrad, Tastatur, Knöpfe
@@ -66,6 +67,21 @@ const HAENDLER_SPALTE = 13;           // hier fängt das Haus des Händlers an (
 const SCHMIED_SPALTE = 30;            // hier fängt die Schmiede an (rechts vom Mineneingang)
 const LEITER_PREIS = 2;               // so viele Münzen kostet eine Leiter beim Schmied
 const START_LEITERN = 10;             // so viele Leitern hat der Bergmann zu Beginn einer Welt
+const FACKEL_PREIS = 3;               // so viele Münzen kostet eine Fackel beim Schmied
+const START_FACKELN = 5;              // so viele Fackeln hat der Bergmann zu Beginn einer Welt
+
+// ---------- Licht (zum Drehen!) ----------
+const HELL_BIS = 10;                  // bis zu dieser Tiefe (Meter) ist es taghell
+const DUNKEL_AB = 30;                 // ab dieser Tiefe ist es ganz dunkel
+const FACKEL_RADIUS = 5;              // so viele Blöcke weit leuchtet eine Fackel
+const GESEHEN_HELL = 0.22;            // so hell bleiben Blöcke, die man schon einmal gesehen hat
+// Die Lampen am Helm. radius = so viele Blöcke weit leuchtet sie. Neue Lampe = neue Zeile.
+const LAMPEN = [
+  { name: 'Helmlampe',     radius: 3.5, preis: 0 },
+  { name: 'Öllampe',       radius: 4.5, preis: 40 },
+  { name: 'Grubenlampe',   radius: 6,   preis: 250 },
+  { name: 'Kristalllampe', radius: 9,   preis: 1200 }
+];
 
 // ---------- Blockarten ----------
 // farbe:    Grundfarbe des Blocks (null = unsichtbar)
@@ -77,7 +93,7 @@ const START_LEITERN = 10;             // so viele Leitern hat der Bergmann zu Be
 // ab:       erst ab dieser Tiefe gibt es dieses Erz (Meter)
 const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8,
   FUNDAMENT = 9, LEITER = 10, SILBER = 11, GOLD = 12, RUBIN = 13, SMARAGD = 14,
-  LEHM = 15, GRAUFELS = 16, TIEFSTEIN = 17, BASALT = 18, SCHIEFER = 19;
+  LEHM = 15, GRAUFELS = 16, TIEFSTEIN = 17, BASALT = 18, SCHIEFER = 19, FACKEL = 20;
 const BLOECKE = [
   { name: 'Luft',        farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   },
   { name: 'Erde',        farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,   fest: true,  fund: 0   },
@@ -98,7 +114,8 @@ const BLOECKE = [
   { name: 'Grauer Fels', farbe: '#666c74', sprenkel: null,      haerte: 3,  wert: 2,   fest: true,  fund: 0.3 },
   { name: 'Tiefstein',   farbe: '#56495a', sprenkel: null,      haerte: 4,  wert: 3,   fest: true,  fund: 0.3 },
   { name: 'Basalt',      farbe: '#3a3c42', sprenkel: null,      haerte: 5,  wert: 4,   fest: true,  fund: 0.3 },
-  { name: 'Schiefer',    farbe: '#3d4a57', sprenkel: null,      haerte: 6,  wert: 5,   fest: true,  fund: 0.3 }
+  { name: 'Schiefer',    farbe: '#3d4a57', sprenkel: null,      haerte: 6,  wert: 5,   fest: true,  fund: 0.3 },
+  { name: 'Fackel',      farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   }
 ];
 
 // ---------- Gesteinsschichten (zum Drehen!) ----------

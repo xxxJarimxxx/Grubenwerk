@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Grubenwerk – Glück auf!</title>
-<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 7: Ein Bergmann mit gelbem Helm hackt sich durch Gesteinsschichten vom Mutterboden über Lehm, Grauen Fels, Tiefstein und Basalt bis zum Schieferkeller, mit Kohle, Kupfer, Zinn, Eisen, Silber, Gold, Rubin und Smaragd. Im Dorf kauft der Händler die Funde, der Schmied verkauft bessere Hacken und Leitern. Steuerung mit Pfeiltasten oder Fingertasten. Ein Bergbauspiel in der Seitenansicht.">
+<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 8: Ein Bergmann mit gelbem Helm hackt sich durch Gesteinsschichten vom Mutterboden über Lehm, Grauen Fels, Tiefstein und Basalt bis zum Schieferkeller, mit Kohle, Kupfer, Zinn, Eisen, Silber, Gold, Rubin und Smaragd. Im Dorf kauft der Händler die Funde, der Schmied verkauft bessere Hacken, Lampen, Leitern und Fackeln. Unter Tage wird es dunkel, nur Helmlampe und Fackeln leuchten. Steuerung mit Pfeiltasten oder Fingertasten. Ein Bergbauspiel in der Seitenansicht.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -37,6 +37,10 @@
       <svg viewBox="0 0 20 24" aria-hidden="true"><path d="M4 0h3v24H4zM13 0h3v24h-3zM7 3h6v2H7zM7 9h6v2H7zM7 15h6v2H7zM7 21h6v2H7z"/></svg>
       <span>Leiterbau</span><b id="leiterZahl">0</b><small id="leiterBauText">aus · Taste L</small>
     </button>
+    <button class="bauTeil" id="bauFackel" type="button" aria-label="Fackel setzen">
+      <svg class="fackelbild" viewBox="0 0 20 24" aria-hidden="true"><path d="M8 11h4v13H8z" fill="#6b4325"/><path d="M10 0C6 5 6 9 10 11c4-2 4-6 0-11z" fill="#ff8a1f"/><path d="M10 5c-2 2-2 4 0 5 2-1 2-3 0-5z" fill="#ffe27a"/></svg>
+      <span>Fackel</span><b id="fackelZahl">0</b><small>setzen · Taste F</small>
+    </button>
   </div>
 </div>
 <div class="laden" id="laden" role="dialog" aria-labelledby="ladenTitel" hidden></div>
@@ -55,6 +59,7 @@
 <script src="js/rucksack.js"></script>
 <script src="js/dorf.js"></script>
 <script src="js/bauen.js"></script>
+<script src="js/licht.js"></script>
 <script src="js/ansicht.js"></script>
 <script src="js/anzeige.js"></script>
 <script src="js/steuerung.js"></script>

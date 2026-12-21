@@ -33,14 +33,14 @@ function grabZiel(b, e) {
 }
 
 // Darf dieser Block angetippt werden? Nur direkt daneben, darunter oder schräg darunter.
-// Leitern zählen auch: so baut man sie wieder ab.
+// Leitern und Fackeln zählen auch: so baut man sie wieder ab.
 function istGrabbar(x, y) {
   const b = bergmann;
   const mitte = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
   const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);
   const dx = x - mitte, dy = y - fuss;
   return Math.abs(dx) <= 1 && (dy === 0 || dy === 1) && !(dx === 0 && dy === 0) &&
-    (istFest(x, y) || holeBlock(x, y) === LEITER);
+    (istFest(x, y) || holeBlock(x, y) === LEITER || holeBlock(x, y) === FACKEL);
 }
 
 // ---------- Jede Runde der Spielschleife ----------
@@ -71,6 +71,7 @@ function schlage(x, y) {
   b.schlagNachUnten = y * BLOCK > b.y + BERGMANN_HOEHE - 2;
   const mx = x * BLOCK + BLOCK / 2, my = y * BLOCK + BLOCK / 2;
   if (art === LEITER) { nimmLeiter(x, y); return; }        // Leiter abbauen: kostet keine Haltbarkeit
+  if (art === FACKEL) { nimmFackel(x, y); return; }        // Fackel abnehmen
   const haerte = haerteBei(x, y, art);
   // Krümel in den Farben des Blocks (Erze liegen im Gestein ihrer Schicht)
   const krumelArt = blockArt.sprenkel ? { farbe: gesteinBei(x, y).farbe, sprenkel: blockArt.sprenkel } : blockArt;

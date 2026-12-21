@@ -84,6 +84,7 @@ addEventListener('keydown', e => {
   if (k === 'e') { if (offenerLaden) schliesseLaden(); else if (naheTuer) oeffneLaden(naheTuer); }
   if (k === 'escape' && offenerLaden) schliesseLaden();
   if (k === 'l' && !e.repeat) schalteLeiterBau();
+  if (k === 'f' && !e.repeat) fackelAmBergmann();
   if (k === '+') zoomeBei(W / 2, H / 2, 1.25);
   if (k === '-') zoomeBei(W / 2, H / 2, 0.8);
 });
@@ -130,7 +131,9 @@ function startNeueWelt(nr) {
   zeigeRucksack();
   nimmHacke(0); zeigeHacke();
   muenzen = 0; zeigeMuenzen();
-  leitern = START_LEITERN; gesetzteLeitern.clear(); zeigeBaumenue();
+  leitern = START_LEITERN; gesetzteLeitern.clear();
+  fackeln = START_FACKELN; gesetzteFackeln.clear(); zeigeBaumenue();
+  lampeNr = 0; gesehen.clear();
   entdeckt.clear(); AM_ANFANG_BEKANNT.forEach(a => entdeckt.add(a)); zeigeLegende(); leisteMessen();
   letzteSchicht = -1;
   schliesseLaden();
@@ -138,8 +141,8 @@ function startNeueWelt(nr) {
 }
 // Bei einer neuen Welt fängt alles von vorn an. Wer schon etwas erreicht hat, wird lieber gefragt.
 function neueWeltErlaubt() {
-  return (muenzen === 0 && hacke.nr === 0) ||
-    confirm(`Neue Welt? Dann fängst du mit der Alten Hacke, 0 Münzen und ${START_LEITERN} Leitern von vorn an.`);
+  return (muenzen === 0 && hacke.nr === 0 && lampeNr === 0) ||
+    confirm(`Neue Welt? Dann fängst du mit der Alten Hacke, 0 Münzen, ${START_LEITERN} Leitern und ${START_FACKELN} Fackeln von vorn an.`);
 }
 document.getElementById('neueWelt').onclick = () => { if (neueWeltErlaubt()) startNeueWelt(1 + Math.floor(Math.random() * 99999)); };
 document.getElementById('zumBergmann').onclick = zumBergmann;

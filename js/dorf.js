@@ -58,6 +58,7 @@ const blockBild = art => {
   return `<i class="bild" style="background:${b.farbe}">${b.sprenkel ? `<em style="background:${b.sprenkel}"></em>` : ''}</i>`;
 };
 const leiterBild = '<svg class="leiterbild" viewBox="0 0 20 24" aria-hidden="true"><path d="M4 0h3v24H4zM13 0h3v24h-3zM7 3h6v2H7zM7 9h6v2H7zM7 15h6v2H7zM7 21h6v2H7z"/></svg>';
+const fackelBild = '<svg class="leiterbild" viewBox="0 0 20 24" aria-hidden="true"><path d="M8 11h4v13H8z" fill="#6b4325"/><path d="M10 0C6 5 6 9 10 11c4-2 4-6 0-11z" fill="#ff8a1f"/><path d="M10 5c-2 2-2 4 0 5 2-1 2-3 0-5z" fill="#ffe27a"/></svg>';
 const kopf = titel => `<header><h2 id="ladenTitel">${titel}</h2>
   <button type="button" class="zu" data-aktion="zu" aria-label="Schließen">✕</button></header>`;
 
@@ -85,6 +86,34 @@ function haendlerFenster() {
     `<p class="preise"><b>Ich zahle pro Stück:</b> ${preise}</p>`;
 }
 
+// Eine Zeile zum Kaufen von Leitern oder Fackeln: 1 Stück oder 10 Stück
+function vorratReihe(bild, name, preis, aktion) {
+  return `<li>${bild}<span class="name">${name}<small>${preis} Münzen das Stück</small></span>
+    ${[1, 10].map(n => `<button type="button" data-aktion="${aktion}" data-anzahl="${n}" ${muenzen < n * preis ? 'disabled' : ''}>
+      ${n} Stück: ${n * preis} <i class="muenze"></i></button>`).join('')}</li>`;
+}
+// Die Lampen: wie die Hacken – was man hat, was man kaufen kann
+function lampenReihen() {
+  return LAMPEN.map((l, i) => {
+    let rechts;
+    if (i === lampeNr) rechts = '<span class="hast">Hast du</span>';
+    else if (i < lampeNr) rechts = '<span class="alt">✓</span>';
+    else if (muenzen >= l.preis) rechts = `<button type="button" data-aktion="lampe" data-nr="${i}">${l.preis} <i class="muenze"></i></button>`;
+    else rechts = `<span class="fehlt"><span>${l.preis} <i class="muenze"></i></span><small>noch ${l.preis - muenzen}</small></span>`;
+    const klasse = i === lampeNr ? 'jetzt' : i > lampeNr && muenzen < l.preis ? 'zuteuer' : '';
+    return `<li class="${klasse}"><i class="lampenbild" style="--weite:${l.radius / 9}"></i>
+      <span class="name">${l.name}<small>leuchtet ${String(l.radius).replace('.', ',')} Blöcke weit</small></span>${rechts}</li>`;
+  }).join('');
+}
+function kaufeLampe(nr) {
+  const l = LAMPEN[nr];
+  if (!l || nr <= lampeNr || muenzen < l.preis) return;
+  muenzen -= l.preis;
+  lampeNr = nr;
+  zeigeMuenzen();
+  meldung(`Deine neue ${l.name}! Jetzt siehst du weiter.`, true);
+}
+
 // Bis wohin kommt man mit einer Hacke dieser Stufe? Bis zur ersten Schicht, deren Gestein zu hart ist.
 function reichtBis(stufe) {
   const n = SCHICHTEN.findIndex(sch => BLOECKE[sch.gestein].haerte > stufe);
@@ -109,10 +138,12 @@ function schmiedFenster() {
      <button type="button" class="gross" data-aktion="schaerfen" ${scharf ? 'disabled' : ''}>
        ${scharf ? 'Deine Hacke ist scharf' : `Hacke schärfen (${hacke.haltbarkeit} von ${hacke.maxHaltbarkeit}) – kostenlos`}</button>
      <ul class="waren hacken">${reihen}</ul>
-     <h3>Leitern <small>du hast ${leitern}</small></h3>
-     <ul class="waren"><li>${leiterBild}<span class="name">Leiter<small>${LEITER_PREIS} Münzen das Stück</small></span>
-       ${[1, 10].map(n => `<button type="button" data-aktion="leitern" data-anzahl="${n}" ${muenzen < n * LEITER_PREIS ? 'disabled' : ''}>
-         ${n === 1 ? '1 Stück' : n + ' Stück'}: ${n * LEITER_PREIS} <i class="muenze"></i></button>`).join('')}</li></ul>`;
+     <h3>Lampen <small>so weit leuchtet sie</small></h3>
+     <ul class="waren">${lampenReihen()}</ul>
+     <h3>Leitern und Fackeln <small>du hast ${leitern} Leitern und ${fackeln} Fackeln</small></h3>
+     <ul class="waren">
+       ${vorratReihe(leiterBild, 'Leiter', LEITER_PREIS, 'leitern')}
+       ${vorratReihe(fackelBild, 'Fackel', FACKEL_PREIS, 'fackeln')}</ul>`;
 }
 
 // Klicks im Ladenfenster
@@ -127,6 +158,8 @@ ladenEl.addEventListener('click', e => {
   if (aktion === 'schaerfen') schaerfe();
   if (aktion === 'kaufen') kaufeHacke(Number(knopf.dataset.nr));
   if (aktion === 'leitern') kaufeLeitern(Number(knopf.dataset.anzahl));
+  if (aktion === 'fackeln') kaufeFackeln(Number(knopf.dataset.anzahl));
+  if (aktion === 'lampe') kaufeLampe(Number(knopf.dataset.nr));
   zeigeLaden();
 });
 

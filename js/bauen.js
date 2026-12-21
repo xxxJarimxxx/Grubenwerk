@@ -1,8 +1,10 @@
 // Grubenwerk – bauen.js
-// Leitern setzen und wieder abbauen, und das Baumenü unten rechts.
+// Leitern und Fackeln setzen und wieder abbauen, und das Baumenü unten rechts.
 
 let leitern = START_LEITERN;           // so viele Leitern trägt der Bergmann bei sich
 const gesetzteLeitern = new Set();     // "x,y" aller Leitern in der Welt (für das Neuladen der Seite)
+let fackeln = START_FACKELN;           // so viele Fackeln trägt der Bergmann bei sich
+const gesetzteFackeln = new Set();     // "x,y" aller Fackeln in der Welt
 
 // ---------- Wo darf eine Leiter hin? ----------
 // Nur in einen gegrabenen Gang unter der Grasnarbe, nicht in den Himmel und nicht in eine Mulde.
@@ -25,6 +27,40 @@ function nimmLeiter(x, y) {
   leitern++;
   schwebeText(x * BLOCK + BLOCK / 2, y * BLOCK + 6, '+1 Leiter', '#f2c78a');
   zeigeBaumenue();
+}
+
+// ---------- Fackeln ----------
+// Taste F oder Knopf im Baumenü: Fackel dorthin, wo der Bergmann steht (in einen Gang, nicht auf eine Leiter)
+function fackelAmBergmann() {
+  const b = bergmann;
+  const x = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
+  const y = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);
+  if (fackeln <= 0) return meldung('Keine Fackeln mehr! Der Schmied verkauft welche.');
+  if (holeBlock(x, y) === FACKEL) return meldung('Hier brennt schon eine Fackel.');
+  if (holeBlock(x, y) === LEITER) return meldung('An die Leiter passt keine Fackel. Geh einen Schritt zur Seite.');
+  if (!kannLeiterHin(x, y)) return meldung('Fackeln gehören in die Grube.');
+  fackeln--;
+  setzeBlock(x, y, FACKEL);
+  gesetzteFackeln.add(x + ',' + y);
+  funken(x * BLOCK + 16, y * BLOCK + 8, 8);
+  zeigeBaumenue();
+}
+// Wird von graben.js aufgerufen, wenn man eine Fackel abhackt
+function nimmFackel(x, y) {
+  setzeBlock(x, y, LUFT);
+  gesetzteFackeln.delete(x + ',' + y);
+  fackeln++;
+  schwebeText(x * BLOCK + BLOCK / 2, y * BLOCK + 6, '+1 Fackel', '#ffc46b');
+  zeigeBaumenue();
+}
+function kaufeFackeln(anzahl) {
+  const preis = anzahl * FACKEL_PREIS;
+  if (muenzen < preis) return;
+  muenzen -= preis;
+  fackeln += anzahl;
+  zeigeMuenzen();
+  zeigeBaumenue();
+  meldung(anzahl === 1 ? 'Eine Fackel gekauft!' : `${anzahl} Fackeln gekauft!`, true);
 }
 
 // ---------- Leiterbau: beim Hochklettern baut der Bergmann selbst Leitern ----------
@@ -65,9 +101,11 @@ function tippeZumBauen(x, y) {
 const baumenueEl = document.getElementById('baumenue');
 function zeigeBaumenue() {
   document.getElementById('leiterZahl').textContent = leitern;
-  baumenueEl.classList.toggle('leer', leitern === 0);
-  baumenueEl.classList.toggle('an', leiterBau);
+  document.getElementById('fackelZahl').textContent = fackeln;
   const knopf = document.getElementById('bauLeiter');
+  knopf.classList.toggle('leer', leitern === 0);
+  knopf.classList.toggle('an', leiterBau);
+  document.getElementById('bauFackel').classList.toggle('leer', fackeln === 0);
   knopf.setAttribute('aria-pressed', leiterBau);
   document.getElementById('leiterBauText').textContent = leiterBau ? 'an · hoch = bauen' : 'aus · Taste L';
 }
@@ -76,6 +114,7 @@ document.getElementById('bauAufZu').onclick = e => {
   e.currentTarget.setAttribute('aria-expanded', !baumenueEl.classList.contains('zu'));
 };
 document.getElementById('bauLeiter').onclick = e => { e.currentTarget.blur(); schalteLeiterBau(); };
+document.getElementById('bauFackel').onclick = e => { e.currentTarget.blur(); fackelAmBergmann(); };
 
 // ---------- Leitern kaufen (im Schmied-Fenster, siehe dorf.js) ----------
 function kaufeLeitern(anzahl) {
