@@ -145,12 +145,12 @@ function neueWeltErlaubt() {
   return (muenzen === 0 && hacke.nr === 0 && lampeNr === 0) ||
     confirm(`Neue Welt? Dann fängst du mit der Alten Hacke, 0 Münzen, ${START_LEITERN} Leitern und ${START_FACKELN} Fackeln von vorn an.`);
 }
-document.getElementById('neueWelt').onclick = () => { if (neueWeltErlaubt()) startNeueWelt(1 + Math.floor(Math.random() * 99999)); };
+document.getElementById('neueWelt').onclick = () => { if (neueWeltErlaubt()) { startNeueWelt(1 + Math.floor(Math.random() * 99999)); speichere(false); } };
 document.getElementById('zumBergmann').onclick = zumBergmann;
 document.getElementById('zin').onclick = () => zoomeBei(W / 2, H / 2, 1.25);
 document.getElementById('zout').onclick = () => zoomeBei(W / 2, H / 2, 0.8);
 // Eigene Weltnummer eintippen: gleiche Nummer = gleiche Welt
 samenEl.addEventListener('change', () => {
   const nr = Math.floor(Number(samenEl.value));
-  if (nr >= 1 && nr <= 999999999 && neueWeltErlaubt()) startNeueWelt(nr); else samenEl.value = samen;
+  if (nr >= 1 && nr <= 999999999 && neueWeltErlaubt()) { startNeueWelt(nr); speichere(false); } else samenEl.value = samen;
 });

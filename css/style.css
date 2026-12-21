@@ -263,3 +263,9 @@ body.finger .handeln:active{transform:translateY(2px)}
 @media (hover:none) and (pointer:coarse){.handeln{left:max(14px,env(safe-area-inset-left));transform:none}.handeln:active{transform:translateY(2px)}}
 i.lampenbild{flex:none;width:26px;height:26px;border-radius:50%;
   background:radial-gradient(circle,#fff6b0 0 20%,rgba(255,220,120,calc(.35 + var(--weite) * .5)) 21%,transparent calc(30% + var(--weite) * 40%))}
+
+/* Kleiner Hinweis oben rechts, wenn der Spielstand gemerkt wurde */
+.gespeichert{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(var(--leiste-h,64px) + 10px);
+  background:#0009;color:#fff;font-size:13px;font-weight:800;padding:4px 10px;border-radius:8px;pointer-events:none;opacity:0}
+.gespeichert.zeigen{animation:gespeichert 1.8s}
+@keyframes gespeichert{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}

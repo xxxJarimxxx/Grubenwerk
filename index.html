@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Grubenwerk – Glück auf!</title>
-<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 9: Ein Bergmann mit gelbem Helm hackt sich durch Gesteinsschichten vom Mutterboden über Lehm, Grauen Fels, Tiefstein und Basalt bis zum Schieferkeller, mit Kohle, Kupfer, Zinn, Eisen, Silber, Gold, Rubin und Smaragd. Im Dorf kauft der Händler die Funde, der Schmied verkauft bessere Hacken, Lampen, Leitern und Fackeln. Unter Tage wird es dunkel; es gibt Höhlen mit Tropfsteinen, Erzadern, fallenden Kies und Schatztruhen. Steuerung mit Pfeiltasten oder Fingertasten. Ein Bergbauspiel in der Seitenansicht.">
+<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 10: Ein Bergmann mit gelbem Helm hackt sich durch Gesteinsschichten vom Mutterboden über Lehm, Grauen Fels, Tiefstein und Basalt bis zum Schieferkeller, mit Kohle, Kupfer, Zinn, Eisen, Silber, Gold, Rubin und Smaragd. Im Dorf kauft der Händler die Funde, der Schmied verkauft bessere Hacken, Lampen, Leitern und Fackeln. Unter Tage wird es dunkel; es gibt Höhlen mit Tropfsteinen, Erzadern, fallenden Kies und Schatztruhen. Steuerung mit Pfeiltasten oder Fingertasten. Ein Bergbauspiel in der Seitenansicht.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -26,6 +26,7 @@
 </div>
 <div class="hacke" id="hackeAnzeige"></div>
 <div class="meldung" id="meldung" role="status"></div>
+<div class="gespeichert" id="gespeichert" aria-hidden="true">💾 Gespeichert</div>
 <div class="schichtName" id="schichtName" aria-live="polite"></div>
 <div class="info" id="info"></div>
 <div class="rucksack" id="rucksack" aria-live="polite"></div>
@@ -64,6 +65,7 @@
 <script src="js/ansicht.js"></script>
 <script src="js/anzeige.js"></script>
 <script src="js/steuerung.js"></script>
+<script src="js/speichern.js"></script>
 <script src="js/start.js"></script>
 </body>
 </html>

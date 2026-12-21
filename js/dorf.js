@@ -24,6 +24,7 @@ function aktualisiereDorf() {
   }
   if (tuer === naheTuer) return;
   naheTuer = tuer;
+  if (tuer) speichere(true);                           // an einer Tür im Dorf: Spielstand merken
   if (offenerLaden && offenerLaden !== tuer) schliesseLaden();   // weggelaufen: Laden zu
   zeigeHandelnKnopf();
 }
@@ -46,6 +47,7 @@ function oeffneLaden(art) {
 function schliesseLaden() {
   offenerLaden = null;
   ladenEl.hidden = true;
+  speichere(false);                                    // nach dem Einkaufen merken
   zeigeHandelnKnopf();
 }
 function zeigeLaden() {
