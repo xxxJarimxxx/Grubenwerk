@@ -34,8 +34,8 @@ function nimmLeiter(x, y) {
 // Taste F oder Knopf im Baumenü: Fackel dorthin, wo der Bergmann steht (in einen Gang, nicht auf eine Leiter)
 function fackelAmBergmann() {
   const b = bergmann;
-  const x = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
-  const y = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);
+  const x = spalteVon(b);
+  const y = fussZeile(b);
   if (fackeln <= 0) return meldung('Keine Fackeln mehr! Der Schmied verkauft welche.');
   if (holeBlock(x, y) === FACKEL) return meldung('Hier brennt schon eine Fackel.');
   if (holeBlock(x, y) === LEITER) return meldung('An die Leiter passt keine Fackel. Geh einen Schritt zur Seite.');
@@ -56,11 +56,8 @@ function nimmFackel(x, y) {
   zeigeBaumenue();
 }
 function kaufeFackeln(anzahl) {
-  const preis = anzahl * FACKEL_PREIS;
-  if (muenzen < preis) return;
-  muenzen -= preis;
+  if (!bezahle(anzahl * FACKEL_PREIS)) return;
   fackeln += anzahl;
-  zeigeMuenzen();
   zeigeBaumenue();
   meldung(anzahl === 1 ? 'Eine Fackel gekauft!' : `${anzahl} Fackeln gekauft!`, true);
 }
@@ -79,8 +76,8 @@ function schalteLeiterBau() {
 function autoLeitern(e) {
   if (!leiterBau || !e.springen) return;
   const b = bergmann;
-  const x = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
-  const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);       // Zeile der Füße
+  const x = spalteVon(b);
+  const fuss = fussZeile(b);       // Zeile der Füße
   const bauch = Math.floor((b.y + BERGMANN_HOEHE / 2) / BLOCK);      // Zeile, in die er gerade hineinklettert
   for (const y of [fuss, bauch]) {
     if (!kannLeiterHin(x, y)) continue;
@@ -93,8 +90,8 @@ function autoLeitern(e) {
 function tippeZumBauen(x, y) {
   if (leitern <= 0 || !kannLeiterHin(x, y)) return false;
   const b = bergmann;
-  const mitte = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
-  const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);
+  const mitte = spalteVon(b);
+  const fuss = fussZeile(b);
   if (Math.abs(x - mitte) > 1 || Math.abs(y - fuss) > 1) return false;
   return setzeLeiter(x, y);
 }
@@ -120,11 +117,8 @@ document.getElementById('bauFackel').onclick = e => { e.currentTarget.blur(); fa
 
 // ---------- Leitern kaufen (im Schmied-Fenster, siehe dorf.js) ----------
 function kaufeLeitern(anzahl) {
-  const preis = anzahl * LEITER_PREIS;
-  if (muenzen < preis) return;
-  muenzen -= preis;
+  if (!bezahle(anzahl * LEITER_PREIS)) return;
   leitern += anzahl;
-  zeigeMuenzen();
   zeigeBaumenue();
   meldung(anzahl === 1 ? 'Eine Leiter gekauft!' : `${anzahl} Leitern gekauft!`, true);
 }

@@ -21,8 +21,8 @@ const lebenspunkte = (x, y, art) => haerteBei(x, y, art) * 3;
 
 // ---------- Welchen Block will der Bergmann gerade weghacken? ----------
 function grabZiel(b, e) {
-  const mitte = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
-  const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);    // Zeile, in der er steht
+  const mitte = spalteVon(b);
+  const fuss = fussZeile(b);    // Zeile, in der er steht
   if (tippZiel && istGrabbar(tippZiel.x, tippZiel.y)) return tippZiel;
   // Im Sprung oder Fall wird nicht gegraben – außer er stößt gerade mit dem Kopf an die Decke
   if (!b.amBoden && !b.amLeiter && !b.anDecke) return null;
@@ -40,15 +40,15 @@ function grabZiel(b, e) {
 const kopfZeile = b => Math.floor((b.y - 3) / BLOCK) + 1;
 // Ist direkt über seinem Kopf fester Fels?
 function deckeUeberKopf(b) {
-  return istFest(Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK), kopfZeile(b) - 1);
+  return istFest(spalteVon(b), kopfZeile(b) - 1);
 }
 
 // Darf dieser Block angetippt werden? Nur direkt daneben, darüber, darunter oder schräg.
 // Leitern und Fackeln zählen auch: so baut man sie wieder ab.
 function istGrabbar(x, y) {
   const b = bergmann;
-  const mitte = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
-  const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);
+  const mitte = spalteVon(b);
+  const fuss = fussZeile(b);
   const dx = x - mitte, dy = y - fuss;
   return Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && !(dx === 0 && dy === 0) &&
     (istFest(x, y) || holeBlock(x, y) === LEITER || holeBlock(x, y) === FACKEL);
@@ -64,8 +64,8 @@ function aktualisiereGraben(dt, e) {
     b.blick = ziel.x * BLOCK + BLOCK / 2 > b.x + BERGMANN_BREITE / 2 ? 1
       : ziel.x * BLOCK + BLOCK / 2 < b.x + BERGMANN_BREITE / 2 ? -1 : b.blick;
     // Beim Graben nach unten oder oben rutscht er in die Mitte der Spalte, damit er ins Loch passt
-    const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);
-    if (ziel.x === Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK) && ziel.y !== fuss) {
+    const fuss = fussZeile(b);
+    if (ziel.x === spalteVon(b) && ziel.y !== fuss) {
       const soll = ziel.x * BLOCK + (BLOCK - BERGMANN_BREITE) / 2;
       b.x += (soll - b.x) * Math.min(1, dt * 12);
     }

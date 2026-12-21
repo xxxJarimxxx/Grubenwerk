@@ -71,7 +71,7 @@ const infoEl = document.getElementById('info');
 let letzteTiefe = -1, letzteSchicht = -1;
 // In welcher Schicht steckt der Bergmann gerade?
 function bergmannSchicht() {
-  const x = Math.floor((bergmann.x + BERGMANN_BREITE / 2) / BLOCK);
+  const x = spalteVon();
   return schichtNr(x, Math.max(0, bergmannTiefe() - 1));
 }
 function zeigeTiefe() {

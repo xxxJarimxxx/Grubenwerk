@@ -22,6 +22,13 @@ function loop(jetzt) {
 }
 
 // ---------- Start ----------
+// Gemerkte Leitern oder Fackeln wieder hinstellen. liste = Texte wie "12,40", menge = gesetzteLeitern / gesetzteFackeln
+function stelleWiederHin(liste, art, menge) {
+  for (const s of liste || []) {
+    const [x, y] = s.split(',').map(Number);
+    if (holeBlock(x, y) === LUFT) { setzeBlock(x, y, art); menge.add(s); }
+  }
+}
 // gespeichert = der gemerkte Spielstand (aus speichern.js) oder nichts für einen frischen Start
 function wendeAn(gespeichert) {
   neueWelt(gespeichert.samen);
@@ -30,18 +37,12 @@ function wendeAn(gespeichert) {
   muenzen = gespeichert.muenzen || 0;
   for (const a of gespeichert.entdeckt || []) entdeckt.add(a);
   fackeln = gespeichert.fackeln ?? START_FACKELN;
-  for (const s of gespeichert.gesetzteFackeln || []) {
-    const [x, y] = s.split(',').map(Number);
-    if (holeBlock(x, y) === LUFT) { setzeBlock(x, y, FACKEL); gesetzteFackeln.add(s); }
-  }
+  stelleWiederHin(gespeichert.gesetzteFackeln, FACKEL, gesetzteFackeln);
   lampeNr = Math.min(gespeichert.lampeNr || 0, LAMPEN.length - 1);
   // Gegrabene Gänge und ihre Wände gelten als schon gesehen
   for (const [x, y] of gegraben) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) merkeGesehen(x + dx, y + dy);
   leitern = gespeichert.leitern ?? START_LEITERN;
-  for (const s of gespeichert.gesetzteLeitern || []) {
-    const [x, y] = s.split(',').map(Number);
-    if (holeBlock(x, y) === LUFT) { setzeBlock(x, y, LEITER); gesetzteLeitern.add(s); }
-  }
+  stelleWiederHin(gespeichert.gesetzteLeitern, LEITER, gesetzteLeitern);
   nimmRucksack(Math.min(gespeichert.rucksackNr || 0, RUCKSAECKE.length - 1));
   (gespeichert.rucksack || []).forEach((p, i) => { if (i < rucksack.length) rucksack[i] = p; });
   for (const [art, n] of gespeichert.lager || []) if (BLOECKE[art] && n > 0) lager.set(art, n);

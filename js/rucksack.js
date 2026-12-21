@@ -28,6 +28,12 @@ function legeInRucksack(art) {
   if (rucksack[i]) rucksack[i].anzahl++; else rucksack[i] = { art, anzahl: 1 };
   return i;
 }
+// Was liegt im Rucksack? Gleiche Arten zusammengezählt, auch Stein und Erde: [{ art, anzahl }]
+function rucksackInhalt() {
+  const zaehler = new Map();
+  for (const p of rucksack) if (p) zaehler.set(p.art, (zaehler.get(p.art) || 0) + p.anzahl);
+  return [...zaehler].map(([art, anzahl]) => ({ art, anzahl }));
+}
 const rucksackVoll = () => rucksack.every(p => p && p.anzahl >= stapelGroesse());
 
 // ---------- Brocken ----------

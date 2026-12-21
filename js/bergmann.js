@@ -6,6 +6,10 @@
 // schwung = 1 direkt nach einem Hackenschlag, läuft dann auf 0 zurück
 const bergmann = { x: 0, y: 0, vx: 0, vy: 0, blick: 1, amBoden: false, amLeiter: false, anDecke: false, schritt: 0, schwung: 0, schlagNachUnten: false };
 
+// In welcher Spalte steht der Bergmann (gemessen an seiner Mitte), in welcher Zeile sind seine Füße?
+const spalteVon = (b = bergmann) => Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
+const fussZeile = (b = bergmann) => Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);
+
 function bergmannStart() {
   // Gleich neben der Startspalte einen Platz suchen, wo die Grasnarbe noch fest ist (nicht weggegraben)
   let spalte = START_SPALTE;
@@ -35,13 +39,13 @@ function stoesstAn(b) {
 // ---------- Leitern ----------
 // Hängt er an einer Leiter? Geprüft wird in der Spalte seiner Mitte, auf Bauch- und Fußhöhe.
 function anLeiter(b) {
-  const x = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
+  const x = spalteVon(b);
   return holeBlock(x, Math.floor((b.y + BERGMANN_HOEHE / 2) / BLOCK)) === LEITER ||
     holeBlock(x, Math.floor((b.y + BERGMANN_HOEHE - 2) / BLOCK)) === LEITER;
 }
 // Steht er oben auf der obersten Sprosse einer Leiter? Dann trägt sie ihn wie Boden.
 function obenAufLeiter(b) {
-  const x = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK), fuss = b.y + BERGMANN_HOEHE;
+  const x = spalteVon(b), fuss = b.y + BERGMANN_HOEHE;
   const zeile = Math.round(fuss / BLOCK);
   return Math.abs(fuss - zeile * BLOCK) < 1.5 && holeBlock(x, zeile) === LEITER && holeBlock(x, zeile - 1) !== LEITER;
 }
@@ -59,7 +63,7 @@ function bewegeBergmann(b, dt, eingabe) {
     // An der Leiter gibt es keine Schwerkraft: hoch und runter klettert er
     b.vy = eingabe.springen ? -KLETTER_TEMPO : eingabe.runter ? KLETTER_TEMPO : 0;
     if (b.vy && !eingabe.richtung) {                     // beim Klettern in die Mitte der Leiter rutschen
-      const soll = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK) * BLOCK + (BLOCK - BERGMANN_BREITE) / 2;
+      const soll = spalteVon(b) * BLOCK + (BLOCK - BERGMANN_BREITE) / 2;
       b.x += (soll - b.x) * Math.min(1, dt * 10);
     }
   } else {
@@ -86,7 +90,7 @@ function bewegeBergmann(b, dt, eingabe) {
     b.y += b.vy * t;
     // Von oben auf eine Leiter fallen: die oberste Sprosse trägt ihn (außer er will runter)
     if (b.vy > 0 && !eingabe.runter) {
-      const x = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK), zeile = Math.floor((b.y + BERGMANN_HOEHE) / BLOCK);
+      const x = spalteVon(b), zeile = Math.floor((b.y + BERGMANN_HOEHE) / BLOCK);
       if (fussVorher <= zeile * BLOCK + 0.01 && holeBlock(x, zeile) === LEITER && holeBlock(x, zeile - 1) !== LEITER) {
         b.y = zeile * BLOCK - BERGMANN_HOEHE - 0.01; b.vy = 0; b.amBoden = true;
       }
