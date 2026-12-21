@@ -80,7 +80,20 @@ function uebernimmSpielstand(gespeichert) {
   wendeAn(gespeichert);
   zeigeAlles();
 }
-addEventListener('resize', () => { resize(); leisteMessen(); kameraBegrenzen(); });
+// iPhone-App vom Home-Bildschirm: volle Bildschirmhöhe nutzen (sonst bleibt unten ein Balken frei).
+// screen.width/height gelten auf dem iPhone immer fürs Hochformat, daher je nach Drehung tauschen.
+function passeAppAn() {
+  if (!navigator.standalone) return;
+  const hoch = matchMedia('(orientation: portrait)').matches;
+  const voll = hoch ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  document.documentElement.classList.add('app');
+  document.documentElement.style.setProperty('--app-h', Math.max(voll, window.innerHeight) + 'px');
+}
+passeAppAn();
+addEventListener('resize', () => { passeAppAn(); resize(); leisteMessen(); kameraBegrenzen(); });
+// Als App offline spielbar machen (nur auf der echten Webseite, nicht als Datei oder eingebettet im Artefakt)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window.self)
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 
 const hot = window.claude && window.claude.hot;
 if (hot) hot.snapshot(spielstand);

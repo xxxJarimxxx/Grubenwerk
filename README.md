@@ -5,9 +5,13 @@ Ein kleiner Bergmann gräbt sich immer tiefer in die Erde, bringt seine Funde na
 
 Zum Spielen `index.html` im Browser öffnen. Es wird nichts installiert.
 
+Als App aufs iPhone: https://xxxjarimxxx.github.io/Grubenwerk/ in Safari öffnen, auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen.
+
 ## Dateien
 - `index.html`: die Seite
 - `css/style.css`: Aussehen von Leiste, Anzeigen und Knöpfen
+- `fonts/`: Schrift „Alegreya Sans“ (SIL Open Font License, von Google Fonts)
+- `icons/`, `manifest.webmanifest`, `sw.js`: App-Symbol und Offline-Betrieb
 - `js/`: der Spielcode, die Übersicht steht oben in `js/daten.js`
 
 ## Stand
@@ -28,3 +32,4 @@ Zum Spielen `index.html` im Browser öffnen. Es wird nichts installiert.
 - Abend 10 (Teil 1): Speichern – der Spielstand (Welt, Gänge, Leitern, Fackeln, Rucksack, Münzen, Hacke, Lampe, Entdeckungen) wird alle 30 Sekunden, an den Türen im Dorf, nach dem Einkaufen und beim Schließen der Seite gemerkt (js/speichern.js, mit Versionsnummer); beim nächsten Öffnen geht es dort weiter. Oben rechts blinkt kurz „💾 Gespeichert“. „Neue Welt“ fragt vorher und überschreibt dann den alten Stand.
 - Abend 10 (Teil 2): Lagerhaus ganz links im Dorf (unbegrenzter Platz, „Einlagern“, „Alles einlagern“, „Mitnehmen“ – so viel in den Rucksack passt; das Seil kostet nur den Rucksack, nie das Lager); Schneider ganz rechts mit Rucksackstufen Stoffbeutel (8 Plätze, 10 pro Stapel), Lederranzen (12, 15), Bergmannskiepe (18, 20), Riesenkiepe (24, 25); Lager und Rucksack werden mitgespeichert
 - Aufräum-Abend nach Phase 2: dorf.js geteilt (das Zeichnen der vier Häuser steht jetzt in dorf-zeichnen.js); neue Hilfsfunktionen spalteVon/fussZeile (wo steht der Bergmann?), stufenZeile (eine Zeile für Hacken, Lampen und Rucksäcke), bezahle (Münzen abziehen), rucksackInhalt, zeichneKiste und stelleWiederHin; keine Datei hat mehr als 300 Zeilen; das Spiel ist unverändert
+- iPhone-App vom Home-Bildschirm: eigenes Symbol (Bergmann mit Helmlampe im Stollen unter der Wiese), Vollbild bis ganz nach unten, Leiste unter der Uhrzeit, läuft auch ohne Internet (manifest.webmanifest, sw.js, Schrift im Ordner fonts/)

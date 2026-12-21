@@ -1,6 +1,9 @@
 /* Grubenwerk – style.css
    Aussehen von Leiste, Anzeigen und Knöpfen.
    Stimmung: Holzbalken eines Stollens, Grubenlampen-Gelb, dunkler Fels; Schrift Alegreya Sans. */
+/* Schrift „Alegreya Sans“ (SIL Open Font License) liegt im Projekt, damit das Spiel ohne Internet läuft */
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/alegreya-sans-500.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/alegreya-sans-800.woff2) format("woff2")}
 :root{color-scheme:dark;--holz:#3a281b;--holz2:#5a4029;--tinte:#f6ecd9;--lampe:#f2b63d}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#241c18;color:var(--tinte);
@@ -278,3 +281,12 @@ i.lampenbild{flex:none;width:26px;height:26px;border-radius:50%;
 .beutelbild{flex:none;width:30px;height:30px;display:grid;place-items:center}
 .beutelbild::before{content:"";width:calc(30px * var(--groesse,1));height:calc(32px * var(--groesse,1));border-radius:6px 6px 8px 8px;
   background:linear-gradient(#6b4325 0 32%,#8a5a32 32%);box-shadow:inset 0 -2px 0 #0004}
+
+/* Als App vom Home-Bildschirm (iPhone): Safari meldet dort eine zu kleine Fensterhöhe, unten bliebe
+   ein dunkler Balken. Dann nimmt das Spiel die volle Bildschirmhöhe (--app-h, aus steuerung.js),
+   die Knöpfe unten sitzen am echten unteren Rand und die Leiste rutscht unter die Uhrzeit. */
+html.app,html.app body{height:var(--app-h,100%)}
+html.app body{position:relative}
+html.app #spiel,html.app .zoom,html.app .info,html.app .rucksack,html.app .fingertasten button,html.app .handeln,
+html.app .baumenue{position:absolute}
+.leiste{padding-top:max(8px,env(safe-area-inset-top))}
