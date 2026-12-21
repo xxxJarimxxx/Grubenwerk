@@ -29,7 +29,7 @@ function starte(gespeichert) {
     for (const [x, y] of gespeichert.gegraben || []) { setzeBlock(x, y, LUFT); gegraben.push([x, y]); }
     if (gespeichert.hacke) { nimmHacke(Math.min(gespeichert.hacke.nr || 0, HACKEN.length - 1)); hacke.haltbarkeit = Math.min(hacke.maxHaltbarkeit, gespeichert.hacke.haltbarkeit ?? hacke.maxHaltbarkeit); }
     muenzen = gespeichert.muenzen || 0;
-    leitern = gespeichert.leitern || 0;
+    leitern = gespeichert.leitern ?? START_LEITERN;
     for (const s of gespeichert.gesetzteLeitern || []) {
       const [x, y] = s.split(',').map(Number);
       if (holeBlock(x, y) === LUFT) { setzeBlock(x, y, LEITER); gesetzteLeitern.add(s); }

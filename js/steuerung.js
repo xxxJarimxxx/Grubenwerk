@@ -130,14 +130,14 @@ function startNeueWelt(nr) {
   zeigeRucksack();
   nimmHacke(0); zeigeHacke();
   muenzen = 0; zeigeMuenzen();
-  leitern = 0; gesetzteLeitern.clear(); zeigeBaumenue();
+  leitern = START_LEITERN; gesetzteLeitern.clear(); zeigeBaumenue();
   schliesseLaden();
   zeigeInfo();
 }
 // Bei einer neuen Welt fängt alles von vorn an. Wer schon etwas erreicht hat, wird lieber gefragt.
 function neueWeltErlaubt() {
   return (muenzen === 0 && hacke.nr === 0) ||
-    confirm('Neue Welt? Dann fängst du mit der Alten Hacke und 0 Münzen von vorn an.');
+    confirm(`Neue Welt? Dann fängst du mit der Alten Hacke, 0 Münzen und ${START_LEITERN} Leitern von vorn an.`);
 }
 document.getElementById('neueWelt').onclick = () => { if (neueWeltErlaubt()) startNeueWelt(1 + Math.floor(Math.random() * 99999)); };
 document.getElementById('zumBergmann').onclick = zumBergmann;

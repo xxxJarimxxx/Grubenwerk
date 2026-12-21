@@ -1,7 +1,7 @@
 // Grubenwerk – bauen.js
 // Leitern setzen und wieder abbauen, und das Baumenü unten rechts.
 
-let leitern = 0;                       // so viele Leitern trägt der Bergmann bei sich
+let leitern = START_LEITERN;           // so viele Leitern trägt der Bergmann bei sich
 const gesetzteLeitern = new Set();     // "x,y" aller Leitern in der Welt (für das Neuladen der Seite)
 
 // ---------- Wo darf eine Leiter hin? ----------
