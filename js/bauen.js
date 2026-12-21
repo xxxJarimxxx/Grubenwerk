@@ -27,15 +27,28 @@ function nimmLeiter(x, y) {
   zeigeBaumenue();
 }
 
-// Taste L oder Knopf im Baumenü: Leiter dorthin, wo der Bergmann steht
-function leiterAmBergmann() {
+// ---------- Leiterbau: beim Hochklettern baut der Bergmann selbst Leitern ----------
+// Taste L oder Knopf im Baumenü schaltet den Leiterbau an und aus.
+// Ist er an und der Bergmann will unter Tage nach oben, setzt er in jedes freie Feld,
+// in das er hineinklettert, eine Leiter – solange der Vorrat reicht.
+let leiterBau = false;
+function schalteLeiterBau() {
+  leiterBau = !leiterBau;
+  zeigeBaumenue();
+  meldung(leiterBau ? 'Leiterbau an: Nach oben klettern baut Leitern.' : 'Leiterbau aus.', leiterBau);
+}
+// Jede Runde der Spielschleife, bevor sich der Bergmann bewegt
+function autoLeitern(e) {
+  if (!leiterBau || !e.springen) return;
   const b = bergmann;
   const x = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
-  const y = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);       // die Zeile seiner Füße
-  if (leitern <= 0) return meldung('Keine Leitern mehr! Der Schmied verkauft welche.');
-  if (holeBlock(x, y) === LEITER) return meldung('Hier steht schon eine Leiter. Klettere hoch und setz die nächste!');
-  if (!kannLeiterHin(x, y)) return meldung('Leitern gehören in die Grube.');
-  setzeLeiter(x, y);
+  const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);       // Zeile der Füße
+  const bauch = Math.floor((b.y + BERGMANN_HOEHE / 2) / BLOCK);      // Zeile, in die er gerade hineinklettert
+  for (const y of [fuss, bauch]) {
+    if (!kannLeiterHin(x, y)) continue;
+    if (leitern <= 0) { meldung('Keine Leitern mehr! Der Schmied verkauft welche.'); return; }
+    setzeLeiter(x, y);
+  }
 }
 
 // Antippen eines freien Felds direkt neben dem Bergmann setzt dort eine Leiter
@@ -53,12 +66,16 @@ const baumenueEl = document.getElementById('baumenue');
 function zeigeBaumenue() {
   document.getElementById('leiterZahl').textContent = leitern;
   baumenueEl.classList.toggle('leer', leitern === 0);
+  baumenueEl.classList.toggle('an', leiterBau);
+  const knopf = document.getElementById('bauLeiter');
+  knopf.setAttribute('aria-pressed', leiterBau);
+  document.getElementById('leiterBauText').textContent = leiterBau ? 'an · hoch = bauen' : 'aus · Taste L';
 }
 document.getElementById('bauAufZu').onclick = e => {
   baumenueEl.classList.toggle('zu');
   e.currentTarget.setAttribute('aria-expanded', !baumenueEl.classList.contains('zu'));
 };
-document.getElementById('bauLeiter').onclick = e => { e.currentTarget.blur(); leiterAmBergmann(); };
+document.getElementById('bauLeiter').onclick = e => { e.currentTarget.blur(); schalteLeiterBau(); };
 
 // ---------- Leitern kaufen (im Schmied-Fenster, siehe dorf.js) ----------
 function kaufeLeitern(anzahl) {

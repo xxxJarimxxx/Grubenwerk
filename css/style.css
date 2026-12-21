@@ -228,3 +228,9 @@ body.finger .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px)}
   .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px)}
 }
 @media (max-width:1000px) and (hover:hover){.baumenue{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px)}}
+
+/* Leiterbau eingeschaltet: Knopf leuchtet grün */
+.baumenue.an .bauTeil{background:#6fc24a;color:#173a0c;box-shadow:0 2px 0 #2f6b1f,0 0 14px #9be07a}
+.baumenue.an .bauTeil svg{fill:#173a0c}
+body.finger .baumenue.an .bauTeil{box-shadow:0 3px 0 #2f6b1f,0 0 16px #9be07a}
+@media (hover:none) and (pointer:coarse){.baumenue.an .bauTeil{box-shadow:0 3px 0 #2f6b1f,0 0 16px #9be07a}}

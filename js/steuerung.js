@@ -83,7 +83,7 @@ addEventListener('keydown', e => {
   if (k === 'home') zumBergmann();
   if (k === 'e') { if (offenerLaden) schliesseLaden(); else if (naheTuer) oeffneLaden(naheTuer); }
   if (k === 'escape' && offenerLaden) schliesseLaden();
-  if (k === 'l' && !e.repeat) leiterAmBergmann();
+  if (k === 'l' && !e.repeat) schalteLeiterBau();
   if (k === '+') zoomeBei(W / 2, H / 2, 1.25);
   if (k === '-') zoomeBei(W / 2, H / 2, 0.8);
 });

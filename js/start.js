@@ -7,6 +7,7 @@ function loop(jetzt) {
   const dt = Math.max(0, Math.min(0.1, (jetzt - letzteZeit) / 1000));   // nie negativ, nie zu groß
   letzteZeit = jetzt; spielzeit += dt;
   const e = eingabe();
+  autoLeitern(e);                                      // Leiterbau: beim Hochklettern Leitern setzen
   bewegeBergmann(bergmann, dt, e);
   aktualisiereGraben(dt, e);
   aktualisiereDorf();
