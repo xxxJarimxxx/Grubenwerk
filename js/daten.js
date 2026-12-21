@@ -66,6 +66,8 @@ const SCHLAG_PAUSE = 0.28;            // Sekunden zwischen zwei Schlägen
 const HAUS_BREITE = 5;                // so viele Blöcke breit ist ein Haus
 const HAENDLER_SPALTE = 13;           // hier fängt das Haus des Händlers an (links vom Mineneingang)
 const SCHMIED_SPALTE = 30;            // hier fängt die Schmiede an (rechts vom Mineneingang)
+const LAGER_SPALTE = 6;               // hier fängt das Lagerhaus an (ganz links im Dorf)
+const SCHNEIDER_SPALTE = 37;          // hier fängt das Haus des Schneiders an (ganz rechts im Dorf)
 const LEITER_PREIS = 2;               // so viele Münzen kostet eine Leiter beim Schmied
 const START_LEITERN = 50;             // so viele Leitern hat der Bergmann zu Beginn einer Welt
 const FACKEL_PREIS = 3;               // so viele Münzen kostet eine Fackel beim Schmied
@@ -151,8 +153,14 @@ const LEGENDE = [ERDE, STEIN, LEHM, GRAUFELS, TIEFSTEIN, BASALT, SCHIEFER,
 const AM_ANFANG_BEKANNT = [ERDE, STEIN, KOHLE, KUPFER, ZINN, EISEN];
 
 // ---------- Der Rucksack (zum Drehen!) ----------
-const RUCKSACK_PLAETZE = 8;    // so viele Plätze hat der Rucksack
-const STAPEL_GROESSE = 10;     // so viele gleiche Brocken passen auf einen Platz
+// Die Rucksäcke beim Schneider. plaetze = so viele Plätze, stapel = so viele gleiche Brocken passen auf einen Platz.
+// Neuer Rucksack = neue Zeile.
+const RUCKSAECKE = [
+  { name: 'Stoffbeutel',    plaetze: 8,  stapel: 10, preis: 0 },
+  { name: 'Lederranzen',    plaetze: 12, stapel: 15, preis: 150 },
+  { name: 'Bergmannskiepe', plaetze: 18, stapel: 20, preis: 700 },
+  { name: 'Riesenkiepe',    plaetze: 24, stapel: 25, preis: 2500 }
+];
 
 // ---------- Spielzustand ----------
 let samen = 1 + Math.floor(Math.random() * 99999);  // die Nummer der Welt

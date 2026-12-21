@@ -128,7 +128,8 @@ function startNeueWelt(nr) {
   zumBergmann();
   rekord = 0; letzteTiefe = -1;
   schaden.clear(); gegraben.length = 0;
-  rucksack.fill(null); brocken.length = 0; fallenderKies.length = 0;
+  nimmRucksack(0); rucksack.fill(null); brocken.length = 0; fallenderKies.length = 0;
+  lager.clear();
   zeigeRucksack();
   nimmHacke(0); zeigeHacke();
   muenzen = 0; zeigeMuenzen();
@@ -142,8 +143,8 @@ function startNeueWelt(nr) {
 }
 // Bei einer neuen Welt fängt alles von vorn an. Wer schon etwas erreicht hat, wird lieber gefragt.
 function neueWeltErlaubt() {
-  return (muenzen === 0 && hacke.nr === 0 && lampeNr === 0) ||
-    confirm(`Neue Welt? Dann fängst du mit der Alten Hacke, 0 Münzen, ${START_LEITERN} Leitern und ${START_FACKELN} Fackeln von vorn an.`);
+  return (muenzen === 0 && hacke.nr === 0 && lampeNr === 0 && rucksackNr === 0 && lager.size === 0) ||
+    confirm(`Neue Welt? Dann fängst du mit der Alten Hacke, dem Stoffbeutel, leerem Lager, 0 Münzen, ${START_LEITERN} Leitern und ${START_FACKELN} Fackeln von vorn an.`);
 }
 document.getElementById('neueWelt').onclick = () => { if (neueWeltErlaubt()) { startNeueWelt(1 + Math.floor(Math.random() * 99999)); speichere(false); } };
 document.getElementById('zumBergmann').onclick = zumBergmann;

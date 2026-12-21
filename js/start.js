@@ -42,7 +42,9 @@ function wendeAn(gespeichert) {
     const [x, y] = s.split(',').map(Number);
     if (holeBlock(x, y) === LUFT) { setzeBlock(x, y, LEITER); gesetzteLeitern.add(s); }
   }
-  (gespeichert.rucksack || []).forEach((p, i) => { if (i < RUCKSACK_PLAETZE) rucksack[i] = p; });
+  nimmRucksack(Math.min(gespeichert.rucksackNr || 0, RUCKSAECKE.length - 1));
+  (gespeichert.rucksack || []).forEach((p, i) => { if (i < rucksack.length) rucksack[i] = p; });
+  for (const [art, n] of gespeichert.lager || []) if (BLOECKE[art] && n > 0) lager.set(art, n);
   Object.assign(cam, gespeichert.cam);
   if (gespeichert.bergmann) Object.assign(bergmann, gespeichert.bergmann);
   if (!gespeichert.bergmann || stoesstAn(bergmann)) bergmannStart();

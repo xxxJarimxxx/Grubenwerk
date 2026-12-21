@@ -70,7 +70,7 @@ button:focus-visible{outline:3px solid #fff}
 .rucksack .titel small{font-weight:600;opacity:.75;margin-left:4px}
 .rucksack.voll{outline:2px solid #e0563b}
 .rucksack.voll .titel::after{content:" · voll!";color:#ffb3a3}
-.plaetze{display:grid;grid-template-columns:repeat(8,46px);gap:4px}
+.plaetze{display:grid;grid-template-columns:repeat(var(--spalten,8),46px);gap:4px}
 .platz{position:relative;height:46px;border-radius:6px;background:#0005;border:1px solid #0008;display:grid;place-items:center}
 .platz i{position:relative;width:24px;height:20px;border-radius:4px;border:1px solid #000a;transform:rotate(-8deg)}
 .platz em{position:absolute;inset:4px 5px;border-radius:2px}
@@ -93,13 +93,13 @@ button:focus-visible{outline:3px solid #fff}
 #tGraben{right:calc(max(14px,env(safe-area-inset-right)) + 94px)}
 body.finger .fingertasten{display:block}
 body.finger .zoom{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 96px)}
-body.finger .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 166px)}
+body.finger .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 166px + var(--ruck-extra,0px))}
 body.finger .rucksack{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 88px)}
 body.finger .zoom{display:none}
 @media (hover:none) and (pointer:coarse){
   .fingertasten{display:block}
   .zoom{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 96px)}
-  .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 166px)}
+  .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 166px + var(--ruck-extra,0px))}
   .rucksack{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 88px)}
   .zoom{display:none}
 }
@@ -118,13 +118,15 @@ body.finger .zoom{display:none}
   .hacke{padding:6px 10px;gap:3px}
   .plaetze{grid-template-columns:repeat(8,minmax(0,40px))}
   .platz{height:40px}
+  .rucksack.gross .platz{height:34px}
+  .rucksack.gross .platz i{width:20px;height:16px}
   .platz span{display:none}
   .rucksack{width:calc(100vw - 16px);max-width:360px}
   .info{font-size:12px}
   .hacke .kaestchen i{width:11px;height:11px}
   .meldung{left:auto;right:12px;transform:none;max-width:calc(100vw - 210px);font-size:14px}
 }
-@media (max-width:1000px) and (hover:hover){.info{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px)}}
+@media (max-width:1000px) and (hover:hover){.info{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px + var(--ruck-extra,0px))}}
 
 /* Münzen in der Leiste */
 .muenzen{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:#0006;min-height:44px}
@@ -136,16 +138,16 @@ i.muenze{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-
   background:radial-gradient(circle at 35% 35%,#fff3b0 0 18%,#f2c230 19% 62%,#b8801f 63%);border:1px solid #6b4a10}
 
 /* Knopf „Zum Händler“ / „Zum Schmied“ über dem Rucksack */
-.handeln{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px);
+.handeln{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px + var(--ruck-extra,0px));
   font-size:18px;padding:0 20px;min-height:48px;box-shadow:0 3px 0 #7a5a1c,0 2px 14px #000a}
 .handeln:active{transform:translateX(-50%) translateY(2px)}
 .handeln small{font-size:12px;font-weight:600;opacity:.7;margin-left:6px}
 .handeln[hidden]{display:none}
-body.finger .handeln{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px)}
+body.finger .handeln{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px + var(--ruck-extra,0px))}
 body.finger .handeln small{display:none}
 body.anTuer .info{display:none}
 @media (hover:none) and (pointer:coarse){
-  .handeln{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px)}
+  .handeln{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px + var(--ruck-extra,0px))}
   .handeln small{display:none}
 }
 
@@ -205,7 +207,7 @@ svg.leiterbild{width:20px;height:24px;fill:#c08a4e;flex:none}
 .bauTeil.leer{background:#7a6a55;color:#f6ecd9cc;box-shadow:none}
 .bauTeil.leer svg{fill:#f6ecd9aa}
 /* Mit dem Finger: nur ein runder Leiter-Knopf über der Sprungtaste */
-body.finger .baumenue{right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px);
+body.finger .baumenue{right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px + var(--ruck-extra,0px));
   width:auto;padding:0;background:none;box-shadow:none}
 body.finger .bauKopf,body.finger .bauTeil span,body.finger .bauTeil small{display:none}
 body.finger .baumenue.zu .bauTeile{display:block}
@@ -214,9 +216,9 @@ body.finger .bauTeil{position:relative;width:64px;height:64px;border-radius:50%;
 body.finger .bauTeil svg{grid-row:auto;width:22px;height:28px}
 body.finger .bauTeil b{position:absolute;right:-4px;top:-6px;background:var(--holz);color:var(--tinte);border-radius:12px;
   padding:0 7px;font-size:15px;box-shadow:0 1px 4px #000a}
-body.finger .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px)}
+body.finger .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px + var(--ruck-extra,0px))}
 @media (hover:none) and (pointer:coarse){
-  .baumenue{right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px);
+  .baumenue{right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px + var(--ruck-extra,0px));
     width:auto;padding:0;background:none;box-shadow:none}
   .bauKopf,.bauTeil span,.bauTeil small{display:none}
   .baumenue.zu .bauTeile{display:block}
@@ -225,9 +227,9 @@ body.finger .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px)}
   .bauTeil svg{grid-row:auto;width:22px;height:28px}
   .bauTeil b{position:absolute;right:-4px;top:-6px;background:var(--holz);color:var(--tinte);border-radius:12px;
     padding:0 7px;font-size:15px;box-shadow:0 1px 4px #000a}
-  .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px)}
+  .info{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px + var(--ruck-extra,0px))}
 }
-@media (max-width:1000px) and (hover:hover){.baumenue{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px)}}
+@media (max-width:1000px) and (hover:hover){.baumenue{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 90px + var(--ruck-extra,0px))}}
 
 /* Leiterbau eingeschaltet: Knopf leuchtet grün */
 .bauTeil.an{background:#6fc24a;color:#173a0c;box-shadow:0 2px 0 #2f6b1f,0 0 14px #9be07a}
@@ -269,3 +271,10 @@ i.lampenbild{flex:none;width:26px;height:26px;border-radius:50%;
   background:#0009;color:#fff;font-size:13px;font-weight:800;padding:4px 10px;border-radius:8px;pointer-events:none;opacity:0}
 .gespeichert.zeigen{animation:gespeichert 1.8s}
 @keyframes gespeichert{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+
+/* Lagerhaus und Schneider */
+.laden .leer{margin:0 0 10px;opacity:.75;font-style:italic}
+.laden h3 + .waren{margin-top:6px}
+.beutelbild{flex:none;width:30px;height:30px;display:grid;place-items:center}
+.beutelbild::before{content:"";width:calc(30px * var(--groesse,1));height:calc(32px * var(--groesse,1));border-radius:6px 6px 8px 8px;
+  background:linear-gradient(#6b4325 0 32%,#8a5a32 32%);box-shadow:inset 0 -2px 0 #0004}

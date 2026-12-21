@@ -1,13 +1,16 @@
 // Grubenwerk – dorf.js
 // Das Dorf an der Oberfläche: das Haus des Händlers, die Schmiede, Münzen und die Ladenfenster.
+// Lagerhaus und Schneider stehen in lager.js.
 
 let muenzen = 0;                // so viele Münzen hat der Bergmann
-let naheTuer = null;            // vor welcher Tür steht er gerade? 'haendler', 'schmied' oder null
+let naheTuer = null;            // vor welcher Tür steht er gerade? 'haendler', 'schmied', 'lager', 'schneider' oder null
 let offenerLaden = null;        // welches Ladenfenster ist offen?
 
 const HAEUSER = {
-  haendler: { spalte: HAENDLER_SPALTE, name: 'Händler' },
-  schmied:  { spalte: SCHMIED_SPALTE,  name: 'Schmied' }
+  lager:     { spalte: LAGER_SPALTE,     name: 'Lagerhaus' },
+  haendler:  { spalte: HAENDLER_SPALTE,  name: 'Händler' },
+  schmied:   { spalte: SCHMIED_SPALTE,   name: 'Schmied' },
+  schneider: { spalte: SCHNEIDER_SPALTE, name: 'Schneider' }
 };
 const tuerX = haus => (haus.spalte + HAUS_BREITE / 2) * BLOCK;   // Mitte der Tür in Pixeln
 
@@ -33,7 +36,7 @@ function zeigeHandelnKnopf() {
   const zeigen = naheTuer && !offenerLaden;
   handelnEl.hidden = !zeigen;
   document.body.classList.toggle('anTuer', !!naheTuer);
-  if (zeigen) handelnEl.innerHTML = `${naheTuer === 'haendler' ? 'Zum Händler' : 'Zum Schmied'} <small>Taste E</small>`;
+  if (zeigen) handelnEl.innerHTML = `Zum ${HAEUSER[naheTuer].name} <small>Taste E</small>`;
 }
 handelnEl.onclick = () => { if (naheTuer) oeffneLaden(naheTuer); };
 
@@ -53,6 +56,8 @@ function schliesseLaden() {
 function zeigeLaden() {
   if (offenerLaden === 'haendler') ladenEl.innerHTML = haendlerFenster();
   else if (offenerLaden === 'schmied') ladenEl.innerHTML = schmiedFenster();
+  else if (offenerLaden === 'lager') ladenEl.innerHTML = lagerFenster();
+  else if (offenerLaden === 'schneider') ladenEl.innerHTML = schneiderFenster();
 }
 // Ein kleines Bildchen eines Blocks (wie im Rucksack)
 const blockBild = art => {
@@ -162,6 +167,10 @@ ladenEl.addEventListener('click', e => {
   if (aktion === 'leitern') kaufeLeitern(Number(knopf.dataset.anzahl));
   if (aktion === 'fackeln') kaufeFackeln(Number(knopf.dataset.anzahl));
   if (aktion === 'lampe') kaufeLampe(Number(knopf.dataset.nr));
+  if (aktion === 'einlagern') einlagern([Number(knopf.dataset.art)]);
+  if (aktion === 'allesEinlagern') einlagern(rucksackInhalt().map(w => w.art));
+  if (aktion === 'mitnehmen') mitnehmen(Number(knopf.dataset.art));
+  if (aktion === 'rucksack') kaufeRucksack(Number(knopf.dataset.nr));
   zeigeLaden();
 });
 
@@ -204,7 +213,9 @@ function zeigeMuenzen(klimpern) {
 const ambossX = () => SCHMIED_SPALTE * BLOCK + 20;
 
 function zeichneDorf(zeit) {
+  zeichneLagerhaus(LAGER_SPALTE * BLOCK, HAUS_BREITE * BLOCK);
   zeichneHaendler(HAENDLER_SPALTE * BLOCK, HAUS_BREITE * BLOCK);
+  zeichneSchneider(SCHNEIDER_SPALTE * BLOCK, HAUS_BREITE * BLOCK, zeit);
   zeichneSchmiede(SCHMIED_SPALTE * BLOCK, HAUS_BREITE * BLOCK, zeit);
   // Hüpfender Pfeil über der Tür, vor der der Bergmann steht
   if (naheTuer && !offenerLaden) {

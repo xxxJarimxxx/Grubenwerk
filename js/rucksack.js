@@ -3,24 +3,32 @@
 // und das Glitzern der Erze in der Wand.
 
 // Der Rucksack: eine Liste von Plätzen, jeder Platz ist leer (null) oder { art, anzahl }
-const rucksack = Array(RUCKSACK_PLAETZE).fill(null);
+let rucksackNr = 0;                                  // welcher Rucksack aus RUCKSAECKE (daten.js)
+const rucksack = Array(RUCKSAECKE[0].plaetze).fill(null);
+const stapelGroesse = () => RUCKSAECKE[rucksackNr].stapel;
+// Einen anderen Rucksack umhängen: neue Plätze kommen leer dazu
+function nimmRucksack(nr) {
+  rucksackNr = nr;
+  while (rucksack.length < RUCKSAECKE[nr].plaetze) rucksack.push(null);
+  rucksack.length = RUCKSAECKE[nr].plaetze;
+}
 // Brocken: { x, y, vx, vy, art, zustand: 'springt' | 'liegt' | 'fliegt', uhr, drehung }
 const brocken = [];
 
 // ---------- Rucksack ----------
 // Passt ein Brocken dieser Art noch hinein?
 function hatPlatzFuer(art) {
-  return rucksack.some(p => !p || (p.art === art && p.anzahl < STAPEL_GROESSE));
+  return rucksack.some(p => !p || (p.art === art && p.anzahl < stapelGroesse()));
 }
 // Erst einen passenden Stapel suchen, dann einen freien Platz. Gibt den Platz zurück (oder -1).
 function legeInRucksack(art) {
-  let i = rucksack.findIndex(p => p && p.art === art && p.anzahl < STAPEL_GROESSE);
+  let i = rucksack.findIndex(p => p && p.art === art && p.anzahl < stapelGroesse());
   if (i < 0) i = rucksack.findIndex(p => !p);
   if (i < 0) return -1;
   if (rucksack[i]) rucksack[i].anzahl++; else rucksack[i] = { art, anzahl: 1 };
   return i;
 }
-const rucksackVoll = () => rucksack.every(p => p && p.anzahl >= STAPEL_GROESSE);
+const rucksackVoll = () => rucksack.every(p => p && p.anzahl >= stapelGroesse());
 
 // ---------- Brocken ----------
 // Wird von graben.js aufgerufen, wenn ein Block zerbricht
@@ -111,7 +119,9 @@ const rucksackEl = document.getElementById('rucksack');
 function zeigeRucksack(neu) {
   const anzahl = rucksack.reduce((s, p) => s + (p ? p.anzahl : 0), 0);
   rucksackEl.classList.toggle('voll', rucksackVoll());
-  rucksackEl.innerHTML = `<div class="titel">Rucksack <small>${anzahl} Brocken</small></div><div class="plaetze">` +
+  rucksackEl.style.setProperty('--spalten', Math.min(rucksack.length, 12));
+  rucksackEl.classList.toggle('gross', rucksack.length > 8);
+  rucksackEl.innerHTML = `<div class="titel">${RUCKSAECKE[rucksackNr].name} <small>${anzahl} Brocken</small></div><div class="plaetze">` +
     rucksack.map((p, i) => {
       if (!p) return '<div class="platz leer"></div>';
       const b = BLOECKE[p.art];
@@ -120,4 +130,8 @@ function zeigeRucksack(neu) {
         <b>${p.anzahl}</b><span>${b.name}</span></div>`;
     }).join('') + '</div>';
   zeigeHacke();                                       // Seil-Knopf, wenn der Rucksack voll ist
+  // Wie viel höher als eine Reihe ist der Rucksack? Knöpfe darüber rutschen mit hoch.
+  const reihen = Math.ceil(rucksack.length / Number(getComputedStyle(rucksackEl.querySelector('.plaetze')).gridTemplateColumns.split(' ').length));
+  const platz = rucksackEl.querySelector('.platz');
+  document.documentElement.style.setProperty('--ruck-extra', ((reihen - 1) * (platz ? platz.offsetHeight + 4 : 0)) + 'px');
 }
