@@ -67,7 +67,7 @@ const HAUS_BREITE = 5;                // so viele Blöcke breit ist ein Haus
 const HAENDLER_SPALTE = 13;           // hier fängt das Haus des Händlers an (links vom Mineneingang)
 const SCHMIED_SPALTE = 30;            // hier fängt die Schmiede an (rechts vom Mineneingang)
 const LEITER_PREIS = 2;               // so viele Münzen kostet eine Leiter beim Schmied
-const START_LEITERN = 10;             // so viele Leitern hat der Bergmann zu Beginn einer Welt
+const START_LEITERN = 50;             // so viele Leitern hat der Bergmann zu Beginn einer Welt
 const FACKEL_PREIS = 3;               // so viele Münzen kostet eine Fackel beim Schmied
 const START_FACKELN = 5;              // so viele Fackeln hat der Bergmann zu Beginn einer Welt
 
