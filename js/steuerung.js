@@ -73,6 +73,7 @@ canvas.addEventListener('wheel', e => {
 
 // ---------- Tastatur: Pfeiltasten oder A/D laufen, W, Pfeil hoch oder Leertaste springen ----------
 // Gegen eine Wand laufen = seitlich graben, Pfeil runter oder S = nach unten graben,
+// Pfeil hoch oder W unter einer Felsdecke = nach oben graben,
 // runter und seitlich zusammen = schräg nach unten graben
 const tasten = new Set();
 const SPIELTASTEN = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '];

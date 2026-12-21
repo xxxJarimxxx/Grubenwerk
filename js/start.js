@@ -8,6 +8,8 @@ function loop(jetzt) {
   letzteZeit = jetzt; spielzeit += dt;
   const e = eingabe();
   autoLeitern(e);                                      // Leiterbau: beim Hochklettern Leitern setzen
+  e.hoch = e.springen;                                 // nach oben drücken = auch nach oben graben
+  if (e.springen && deckeUeberKopf(bergmann) && (bergmann.amBoden || bergmann.amLeiter)) e.springen = false;   // Fels über dem Kopf: hacken statt springen
   bewegeBergmann(bergmann, dt, e);
   aktualisiereGraben(dt, e);
   aktualisiereDorf();

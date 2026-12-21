@@ -4,7 +4,7 @@
 // x / y = linke obere Ecke seines Kastens in Pixeln, vx / vy = Geschwindigkeit
 // blick = 1 schaut nach rechts, -1 nach links; schritt zählt für die Beine beim Laufen
 // schwung = 1 direkt nach einem Hackenschlag, läuft dann auf 0 zurück
-const bergmann = { x: 0, y: 0, vx: 0, vy: 0, blick: 1, amBoden: false, amLeiter: false, schritt: 0, schwung: 0, schlagNachUnten: false };
+const bergmann = { x: 0, y: 0, vx: 0, vy: 0, blick: 1, amBoden: false, amLeiter: false, anDecke: false, schritt: 0, schwung: 0, schlagNachUnten: false };
 
 function bergmannStart() {
   // Gleich neben der Startspalte einen Platz suchen, wo die Grasnarbe noch fest ist (nicht weggegraben)
@@ -54,6 +54,7 @@ function bewegeBergmann(b, dt, eingabe) {
   b.vx += (ziel - b.vx) * Math.min(1, dt * (b.amBoden ? 14 : 6));
   if (eingabe.richtung) b.blick = eingabe.richtung;
   b.amLeiter = anLeiter(b);
+  b.anDecke = false;
   if (b.amLeiter) {
     // An der Leiter gibt es keine Schwerkraft: hoch und runter klettert er
     b.vy = eingabe.springen ? -KLETTER_TEMPO : eingabe.runter ? KLETTER_TEMPO : 0;
@@ -92,7 +93,7 @@ function bewegeBergmann(b, dt, eingabe) {
     }
     if (stoesstAn(b)) {
       if (b.vy > 0) { b.y = Math.floor((b.y + BERGMANN_HOEHE) / BLOCK) * BLOCK - BERGMANN_HOEHE - 0.01; b.amBoden = true; }
-      else b.y = (Math.floor(b.y / BLOCK) + 1) * BLOCK + 0.01;
+      else { b.y = (Math.floor(b.y / BLOCK) + 1) * BLOCK + 0.01; b.anDecke = true; }   // Kopf an der Decke
       b.vy = 0;
     }
   }

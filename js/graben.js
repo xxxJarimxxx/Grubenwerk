@@ -24,22 +24,33 @@ function grabZiel(b, e) {
   const mitte = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
   const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);    // Zeile, in der er steht
   if (tippZiel && istGrabbar(tippZiel.x, tippZiel.y)) return tippZiel;
-  if (!b.amBoden && !b.amLeiter) return null;       // im Sprung oder Fall wird nicht gegraben
+  // Im Sprung oder Fall wird nicht gegraben – außer er stößt gerade mit dem Kopf an die Decke
+  if (!b.amBoden && !b.amLeiter && !b.anDecke) return null;
   const vorne = b.blick > 0 ? Math.floor((b.x + BERGMANN_BREITE + 1) / BLOCK) : Math.floor((b.x - 1) / BLOCK);
+  const oben = kopfZeile(b) - 1;                                  // Zeile über seinem Kopf
+  if (e.hoch && e.richtung && istFest(vorne, oben) && !istFest(vorne, fuss)) return { x: vorne, y: oben };  // schräg nach oben
+  if (e.hoch && istFest(mitte, oben)) return { x: mitte, y: oben };                       // nach oben
   if (e.richtung && istFest(vorne, fuss)) return { x: vorne, y: fuss };                  // seitlich
   if (e.runter && e.richtung && istFest(vorne, fuss + 1)) return { x: vorne, y: fuss + 1 }; // schräg nach unten
   if (e.runter && istFest(mitte, fuss + 1)) return { x: mitte, y: fuss + 1 };            // nach unten
   return null;
 }
 
-// Darf dieser Block angetippt werden? Nur direkt daneben, darunter oder schräg darunter.
+// In welcher Zeile ist sein Kopf? (3 Pixel Luft, weil er etwas kleiner ist als ein Block)
+const kopfZeile = b => Math.floor((b.y - 3) / BLOCK) + 1;
+// Ist direkt über seinem Kopf fester Fels?
+function deckeUeberKopf(b) {
+  return istFest(Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK), kopfZeile(b) - 1);
+}
+
+// Darf dieser Block angetippt werden? Nur direkt daneben, darüber, darunter oder schräg.
 // Leitern und Fackeln zählen auch: so baut man sie wieder ab.
 function istGrabbar(x, y) {
   const b = bergmann;
   const mitte = Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
   const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);
   const dx = x - mitte, dy = y - fuss;
-  return Math.abs(dx) <= 1 && (dy === 0 || dy === 1) && !(dx === 0 && dy === 0) &&
+  return Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && !(dx === 0 && dy === 0) &&
     (istFest(x, y) || holeBlock(x, y) === LEITER || holeBlock(x, y) === FACKEL);
 }
 
@@ -52,8 +63,9 @@ function aktualisiereGraben(dt, e) {
   if (ziel) {
     b.blick = ziel.x * BLOCK + BLOCK / 2 > b.x + BERGMANN_BREITE / 2 ? 1
       : ziel.x * BLOCK + BLOCK / 2 < b.x + BERGMANN_BREITE / 2 ? -1 : b.blick;
-    // Beim Graben nach unten rutscht er in die Mitte der Spalte, damit er ins Loch passt
-    if (ziel.x === Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK) && ziel.y > b.y / BLOCK) {
+    // Beim Graben nach unten oder oben rutscht er in die Mitte der Spalte, damit er ins Loch passt
+    const fuss = Math.floor((b.y + BERGMANN_HOEHE - 1) / BLOCK);
+    if (ziel.x === Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK) && ziel.y !== fuss) {
       const soll = ziel.x * BLOCK + (BLOCK - BERGMANN_BREITE) / 2;
       b.x += (soll - b.x) * Math.min(1, dt * 12);
     }
