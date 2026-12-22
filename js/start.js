@@ -7,7 +7,8 @@ function loop(jetzt) {
   const dt = Math.max(0, Math.min(0.1, (jetzt - letzteZeit) / 1000));   // nie negativ, nie zu groß
   letzteZeit = jetzt; spielzeit += dt;
   const e = eingabe();
-  autoLeitern(e);                                      // Leiterbau: beim Hochklettern Leitern setzen
+  autoLeitern(e);
+  treppenAssistent(e, dt);                             // T gehalten: schräg nach unten graben und bauen                                      // Leiterbau: beim Hochklettern Leitern setzen
   e.hoch = e.springen;                                 // nach oben drücken = auch nach oben graben
   if (e.springen && deckeUeberKopf(bergmann) && (bergmann.amBoden || bergmann.amLeiter)) e.springen = false;   // Fels über dem Kopf: hacken statt springen
   bewegeBergmann(bergmann, dt, e);
@@ -44,6 +45,11 @@ function wendeAn(gespeichert) {
   for (const [x, y] of gegraben) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) merkeGesehen(x + dx, y + dy);
   leitern = gespeichert.leitern ?? START_LEITERN;
   stelleWiederHin(gespeichert.gesetzteLeitern, LEITER, gesetzteLeitern);
+  holz = gespeichert.holz ?? START_HOLZ;
+  for (const [s, art] of gespeichert.gebaut || []) {
+    const [x, y] = s.split(',').map(Number);
+    if (holeBlock(x, y) === LUFT && [TREPPE_RECHTS, TREPPE_LINKS, STUETZE].includes(art)) { setzeBlock(x, y, art); gebaut.set(s, art); }
+  }
   nimmRucksack(Math.min(gespeichert.rucksackNr || 0, RUCKSAECKE.length - 1));
   (gespeichert.rucksack || []).forEach((p, i) => { if (i < rucksack.length) rucksack[i] = p; });
   for (const [art, n] of gespeichert.lager || []) if (BLOECKE[art] && n > 0) lager.set(art, n);

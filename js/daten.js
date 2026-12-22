@@ -37,6 +37,7 @@ const MAX_FALLTEMPO = 900;     // schneller fällt er nicht (Pixel pro Sekunde)
 const LAUF_TEMPO = 150;        // so schnell läuft er (Pixel pro Sekunde)
 const SPRUNG_KRAFT = 400;      // so kräftig springt er ab – reicht für gut einen Block
 const KLETTER_TEMPO = 120;     // so schnell klettert er auf Leitern (Pixel pro Sekunde)
+const TREPPEN_TEMPO = 1.6;     // auf Treppen läuft er so viel schneller (1.6 = schräg hoch doppelt so schnell wie auf Leitern)
 const BERGMANN_BREITE = 20, BERGMANN_HOEHE = 30;   // passt durch einen Gang, der einen Block hoch ist
 const START_SPALTE = 24;       // hier steht er zu Beginn
 const BERGMANN_FARBEN = {
@@ -57,6 +58,8 @@ const LEITER_PREIS = 2;               // so viele Münzen kostet eine Leiter bei
 const START_LEITERN = 50;             // so viele Leitern hat der Bergmann zu Beginn einer Welt
 const FACKEL_PREIS = 3;               // so viele Münzen kostet eine Fackel beim Schmied
 const START_FACKELN = 5;              // so viele Fackeln hat der Bergmann zu Beginn einer Welt
+const HOLZ_PREIS = 2;                 // so viele Münzen kostet ein Stück Holz beim Händler
+const START_HOLZ = 10;                // so viel Holz hat der Bergmann zu Beginn einer Welt
 
 // ---------- Licht (zum Drehen!) ----------
 const HELL_BIS = 10;                  // bis zu dieser Tiefe (Meter) ist es taghell
@@ -82,7 +85,8 @@ const LAMPEN = [
 const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8,
   FUNDAMENT = 9, LEITER = 10, SILBER = 11, GOLD = 12, RUBIN = 13, SMARAGD = 14,
   LEHM = 15, GRAUFELS = 16, TIEFSTEIN = 17, BASALT = 18, SCHIEFER = 19, FACKEL = 20, KIES = 21, TRUHE = 22,
-  KUPFERBARREN = 23, ZINNBARREN = 24, EISENBARREN = 25, SILBERBARREN = 26, GOLDBARREN = 27;
+  KUPFERBARREN = 23, ZINNBARREN = 24, EISENBARREN = 25, SILBERBARREN = 26, GOLDBARREN = 27,
+  TREPPE_RECHTS = 28, TREPPE_LINKS = 29, STUETZE = 30;
 const BLOECKE = [
   { name: 'Luft',        farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   },
   { name: 'Erde',        farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,   fest: true,  fund: 0   },
@@ -112,8 +116,14 @@ const BLOECKE = [
   { name: 'Zinnbarren',   farbe: '#c3d3dc', sprenkel: null,     haerte: 0,  wert: 36,  fest: false, fund: 0, barren: true },
   { name: 'Eisenbarren',  farbe: '#8d8683', sprenkel: null,     haerte: 0,  wert: 60,  fest: false, fund: 0, barren: true },
   { name: 'Silberbarren', farbe: '#e8edf2', sprenkel: null,     haerte: 0,  wert: 120, fest: false, fund: 0, barren: true },
-  { name: 'Goldbarren',   farbe: '#f5c542', sprenkel: null,     haerte: 0,  wert: 240, fest: false, fund: 0, barren: true }
+  { name: 'Goldbarren',   farbe: '#f5c542', sprenkel: null,     haerte: 0,  wert: 240, fest: false, fund: 0, barren: true },
+  // Selbst gebaut (Abend 12): Treppen füllen ein halbes Dreieck, man läuft auf ihnen schräg
+  { name: 'Treppe',       farbe: null,      sprenkel: null,     haerte: 0,  wert: 0,   fest: false, fund: 0 },   // steigt nach rechts
+  { name: 'Treppe',       farbe: null,      sprenkel: null,     haerte: 0,  wert: 0,   fest: false, fund: 0 },   // steigt nach links
+  { name: 'Stützbalken',  farbe: null,      sprenkel: null,     haerte: 0,  wert: 0,   fest: false, fund: 0 }
 ];
+// Aus diesen Brocken kann man Treppenstufen bauen
+const BAUSTEINE = [STEIN, LEHM, GRAUFELS, TIEFSTEIN, BASALT, SCHIEFER];
 
 // ---------- Die Spitzhacken (zum Drehen!) ----------
 // stufe:       Blöcke mit höherer Härte schafft sie nicht

@@ -23,6 +23,7 @@ const lebenspunkte = (x, y, art) => haerteBei(x, y, art) * 3;
 function grabZiel(b, e) {
   const mitte = spalteVon(b);
   const fuss = fussZeile(b);    // Zeile, in der er steht
+  if (assistentZiel) return assistentZiel;                         // der Treppen-Assistent gräbt
   if (tippZiel && istGrabbar(tippZiel.x, tippZiel.y)) return tippZiel;
   // Im Sprung oder Fall wird nicht gegraben – außer er stößt gerade mit dem Kopf an die Decke
   if (!b.amBoden && !b.amLeiter && !b.anDecke) return null;
@@ -30,7 +31,11 @@ function grabZiel(b, e) {
   const oben = kopfZeile(b) - 1;                                  // Zeile über seinem Kopf
   if (e.hoch && e.richtung && istFest(vorne, oben) && !istFest(vorne, fuss)) return { x: vorne, y: oben };  // schräg nach oben
   if (e.hoch && istFest(mitte, oben)) return { x: mitte, y: oben };                       // nach oben
-  if (e.richtung && istFest(vorne, fuss)) return { x: vorne, y: fuss };                  // seitlich
+  // Auf einer Treppe, die in Laufrichtung ansteigt, ist der Block vorne die nächste Stufe: nicht weghacken
+  const hier = holeBlock(mitte, fuss);
+  const treppeHoch = istTreppe(hier) && (hier === TREPPE_RECHTS) === (e.richtung > 0);
+  if (treppeHoch && istFest(vorne, fuss - 1)) return { x: vorne, y: fuss - 1 };          // auf der Treppe weiter nach oben
+  if (e.richtung && !treppeHoch && istFest(vorne, fuss)) return { x: vorne, y: fuss };   // seitlich
   if (e.runter && e.richtung && istFest(vorne, fuss + 1)) return { x: vorne, y: fuss + 1 }; // schräg nach unten
   if (e.runter && istFest(mitte, fuss + 1)) return { x: mitte, y: fuss + 1 };            // nach unten
   return null;
@@ -44,14 +49,14 @@ function deckeUeberKopf(b) {
 }
 
 // Darf dieser Block angetippt werden? Nur direkt daneben, darüber, darunter oder schräg.
-// Leitern und Fackeln zählen auch: so baut man sie wieder ab.
+// Leitern, Fackeln, Treppen und Stützbalken zählen auch: so baut man sie wieder ab.
 function istGrabbar(x, y) {
   const b = bergmann;
   const mitte = spalteVon(b);
   const fuss = fussZeile(b);
   const dx = x - mitte, dy = y - fuss;
   return Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && !(dx === 0 && dy === 0) &&
-    (istFest(x, y) || holeBlock(x, y) === LEITER || holeBlock(x, y) === FACKEL);
+    (istFest(x, y) || [LEITER, FACKEL, TREPPE_RECHTS, TREPPE_LINKS, STUETZE].includes(holeBlock(x, y)));
 }
 
 // ---------- Jede Runde der Spielschleife ----------
@@ -86,6 +91,7 @@ function schlage(x, y) {
   const mx = x * BLOCK + BLOCK / 2, my = y * BLOCK + BLOCK / 2;
   if (art === LEITER) { nimmLeiter(x, y); return; }        // Leiter abbauen: kostet keine Haltbarkeit
   if (art === FACKEL) { nimmFackel(x, y); return; }        // Fackel abnehmen
+  if (istTreppe(art) || art === STUETZE) { nimmGebautes(x, y); return; }   // Treppe oder Stütze abbauen
   const haerte = haerteBei(x, y, art);
   // Krümel in den Farben des Blocks (Erze liegen im Gestein ihrer Schicht)
   const krumelArt = blockArt.sprenkel ? { farbe: gesteinBei(x, y).farbe, sprenkel: blockArt.sprenkel } : blockArt;

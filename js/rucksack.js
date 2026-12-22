@@ -136,6 +136,7 @@ function zeigeRucksack(neu) {
         <b>${p.anzahl}</b><span>${b.name}</span></div>`;
     }).join('') + '</div>';
   zeigeHacke();                                       // Seil-Knopf, wenn der Rucksack voll ist
+  if (typeof zeigeBaumenue === 'function') zeigeBaumenue();   // Steine im Rucksack = Treppen, die man bauen kann
   // Wie viel höher als eine Reihe ist der Rucksack? Knöpfe darüber rutschen mit hoch.
   const reihen = Math.ceil(rucksack.length / Number(getComputedStyle(rucksackEl.querySelector('.plaetze')).gridTemplateColumns.split(' ').length));
   const platz = rucksackEl.querySelector('.platz');

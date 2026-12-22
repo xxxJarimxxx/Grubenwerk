@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Grubenwerk – Glück auf!</title>
-<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 11: Ein Bergmann mit gelbem Helm hackt sich durch Gesteinsschichten vom Mutterboden über Lehm, Grauen Fels, Tiefstein und Basalt bis zum Schieferkeller, mit Kohle, Kupfer, Zinn, Eisen, Silber, Gold, Rubin und Smaragd. Im Dorf: Händler, Schmied, Lagerhaus, Schneider und eine Schmelze, die aus Erz und Kohle Barren macht. Der Spielstand wird gespeichert. Unter Tage wird es dunkel; es gibt Höhlen mit Tropfsteinen, Erzadern, fallenden Kies und Schatztruhen. Steuerung mit Pfeiltasten oder Fingertasten.">
+<meta name="claude:search" content="Grubenwerk – Glück auf! ist ein selbstgebautes Mining-Spiel im Browser, Stand Abend 12: Ein Bergmann mit gelbem Helm hackt sich durch Gesteinsschichten vom Mutterboden über Lehm, Grauen Fels, Tiefstein und Basalt bis zum Schieferkeller, mit Kohle, Kupfer, Zinn, Eisen, Silber, Gold, Rubin und Smaragd. Im Dorf: Händler, Schmied, Lagerhaus, Schneider und eine Schmelze, die aus Erz und Kohle Barren macht. Treppen aus Holz und Stein, Stützbalken. Spielstand wird gespeichert. Unter Tage wird es dunkel; Höhlen, Erzadern, Kies und Schatztruhen. Steuerung mit Pfeiltasten oder Fingertasten.">
 <!-- Als App auf dem Home-Bildschirm: eigenes Symbol, Vollbild, läuft auch ohne Internet -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -50,6 +50,14 @@
       <svg class="fackelbild" viewBox="0 0 20 24" aria-hidden="true"><path d="M8 11h4v13H8z" fill="#6b4325"/><path d="M10 0C6 5 6 9 10 11c4-2 4-6 0-11z" fill="#ff8a1f"/><path d="M10 5c-2 2-2 4 0 5 2-1 2-3 0-5z" fill="#ffe27a"/></svg>
       <span>Fackel</span><b id="fackelZahl">0</b><small>setzen · Taste F</small>
     </button>
+    <button class="bauTeil" id="bauTreppe" type="button" aria-label="Treppe bauen, gedrückt halten für den Treppen-Assistenten">
+      <svg viewBox="0 0 20 24" aria-hidden="true"><path d="M0 24v-5h5v-5h5V9h5V4h5v20z"/></svg>
+      <span>Treppe</span><b id="treppenZahl">0</b><small id="treppenText">Holz + Stein · Taste T</small>
+    </button>
+    <button class="bauTeil" id="bauStuetze" type="button" aria-label="Stützbalken setzen">
+      <svg viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0h20v4H0zM8 4h4v20H8zM3 4h4l2 4H6zM17 4h-4l-2 4h3z"/></svg>
+      <span>Stütze</span><b id="holzZahl">0</b><small>1 Holz · Taste B</small>
+    </button>
   </div>
 </div>
 <div class="laden" id="laden" role="dialog" aria-labelledby="ladenTitel" hidden></div>
@@ -71,6 +79,7 @@
 <script src="js/schmelze.js"></script>
 <script src="js/dorf-zeichnen.js"></script>
 <script src="js/bauen.js"></script>
+<script src="js/treppen.js"></script>
 <script src="js/licht.js"></script>
 <script src="js/hoehle.js"></script>
 <script src="js/ansicht.js"></script>

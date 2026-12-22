@@ -67,6 +67,7 @@ const blockBild = art => {
   return `<i class="bild${b.barren ? ' barren' : ''}" style="background:${b.farbe}">${b.sprenkel ? `<em style="background:${b.sprenkel}"></em>` : ''}</i>`;
 };
 const leiterBild = '<svg class="leiterbild" viewBox="0 0 20 24" aria-hidden="true"><path d="M4 0h3v24H4zM13 0h3v24h-3zM7 3h6v2H7zM7 9h6v2H7zM7 15h6v2H7zM7 21h6v2H7z"/></svg>';
+const holzBild = '<svg class="leiterbild" viewBox="0 0 20 24" aria-hidden="true"><path d="M1 8h15v10H1z" fill="#8a5a32"/><ellipse cx="16" cy="13" rx="3.5" ry="5" fill="#d9a265"/><ellipse cx="16" cy="13" rx="1.5" ry="2.5" fill="#a8743f"/><path d="M1 11h13v1H1zM1 15h13v1H1z" fill="#6b4325"/></svg>';
 const fackelBild = '<svg class="leiterbild" viewBox="0 0 20 24" aria-hidden="true"><path d="M8 11h4v13H8z" fill="#6b4325"/><path d="M10 0C6 5 6 9 10 11c4-2 4-6 0-11z" fill="#ff8a1f"/><path d="M10 5c-2 2-2 4 0 5 2-1 2-3 0-5z" fill="#ffe27a"/></svg>';
 const kopf = titel => `<header><h2 id="ladenTitel">${titel}</h2>
   <button type="button" class="zu" data-aktion="zu" aria-label="Schließen">✕</button></header>`;
@@ -90,7 +91,9 @@ function haendlerFenster() {
        }).join('')}</ul>
        <button type="button" class="gross" data-aktion="alles">Alles verkaufen: ${summe} <i class="muenze"></i></button>`
     : `<p class="sagt">„Dein Rucksack ist leer. Bring mir Kohle, Kupfer und Zinn aus der Grube!“</p>`) +
-    `<p class="preise"><b>Ich zahle pro Stück:</b> ${preise}</p>`;
+    `<p class="preise"><b>Ich zahle pro Stück:</b> ${preise}</p>
+     <h3>Holz für Treppen und Stützbalken <small>du hast ${holz}</small></h3>
+     <ul class="waren">${vorratReihe(holzBild, 'Holz', HOLZ_PREIS, 'holz')}</ul>`;
 }
 
 // Eine Zeile zum Kaufen von Leitern oder Fackeln: 1 Stück oder 10 Stück
@@ -185,6 +188,7 @@ ladenEl.addEventListener('click', e => {
   if (aktion === 'allesEinlagern') einlagern(rucksackInhalt().map(w => w.art));
   if (aktion === 'mitnehmen') mitnehmen(Number(knopf.dataset.art));
   if (aktion === 'rucksack') kaufeRucksack(Number(knopf.dataset.nr));
+  if (aktion === 'holz') kaufeHolz(Number(knopf.dataset.anzahl));
   if (aktion === 'schmelzen') schmelze(Number(knopf.dataset.nr), Number(knopf.dataset.anzahl));
   zeigeLaden();
 });

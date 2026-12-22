@@ -11,8 +11,11 @@ BLOECKE.forEach(b => { if (b.farbe) b.rgb = hexZuRgb(b.farbe); });
 function zeichneBlock(c, art, bx, by, x, y) {
   const b = BLOECKE[art];
   // Gegrabene Gänge bekommen einen dunklen Hintergrund, damit sie anders aussehen als Himmel
-  if ((art === LUFT || art === LEITER || art === FACKEL || art === TRUHE) && y >= muldenTiefe(x)) zeichneGang(c, bx, by, x, y);
+  if ((art === LUFT || art === LEITER || art === FACKEL || art === TRUHE || art === TREPPE_RECHTS || art === TREPPE_LINKS || art === STUETZE)
+    && y >= muldenTiefe(x)) zeichneGang(c, bx, by, x, y);
   if (art === LEITER) zeichneLeiter(c, bx, by);
+  if (art === TREPPE_RECHTS || art === TREPPE_LINKS) zeichneTreppe(c, bx, by, art === TREPPE_RECHTS);
+  if (art === STUETZE) zeichneStuetze(c, bx, by);
   if (art === FACKEL) zeichneFackelStiel(c, bx, by);
   if (art === TRUHE) zeichneTruhe(c, bx, by);
   if (art === LUFT && hoehleBei(x, y)) zeichneTropfsteine(c, bx, by, x, y);
@@ -72,6 +75,27 @@ function zeichneLeiter(c, bx, by) {
     c.fillStyle = '#4a2e18'; c.fillRect(bx + 8, s + by + 1, BLOCK - 16, 3);
     c.fillStyle = '#d9a265'; c.fillRect(bx + 8, s + by, BLOCK - 16, 2);
   }
+}
+
+// Treppe: vier Steinstufen mit Holzkante. steigtRechts = die hohe Seite ist rechts
+function zeichneTreppe(c, bx, by, steigtRechts) {
+  const s = BLOCK / 4;
+  for (let i = 0; i < 4; i++) {
+    const x = steigtRechts ? bx + i * s : bx + BLOCK - (i + 1) * s, h = (i + 1) * s, y = by + BLOCK - h;
+    c.fillStyle = '#8d877f'; c.fillRect(x, y, s, h);                          // Stein
+    c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(x + (steigtRechts ? 0 : s - 2), y, 2, h);
+    c.fillStyle = '#b07a42'; c.fillRect(x, y, s, 3);                          // Holzkante zum Drauftreten
+    c.fillStyle = '#5a3a22'; c.fillRect(x, y + 3, s, 1);
+  }
+}
+// Stützbalken: ein Pfosten mit Querholz unter der Decke und zwei schrägen Streben
+function zeichneStuetze(c, bx, by) {
+  c.fillStyle = '#5a3a22'; c.fillRect(bx + 12, by + 4, 8, BLOCK - 4);
+  c.fillStyle = '#9a6a3c'; c.fillRect(bx + 13, by + 4, 4, BLOCK - 4);
+  c.fillStyle = '#6b4325'; c.fillRect(bx, by, BLOCK, 6);
+  c.fillStyle = '#a8743f'; c.fillRect(bx, by, BLOCK, 2);
+  c.strokeStyle = '#6b4325'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(bx + 4, by + 6); c.lineTo(bx + 13, by + 15); c.moveTo(bx + BLOCK - 4, by + 6); c.lineTo(bx + 19, by + 15); c.stroke();
 }
 
 // Fackel an der Wand: Halter und Holzstiel (die Flamme flackert und wird in licht.js gemalt)

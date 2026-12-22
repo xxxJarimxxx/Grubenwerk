@@ -4,7 +4,7 @@
 // x / y = linke obere Ecke seines Kastens in Pixeln, vx / vy = Geschwindigkeit
 // blick = 1 schaut nach rechts, -1 nach links; schritt zählt für die Beine beim Laufen
 // schwung = 1 direkt nach einem Hackenschlag, läuft dann auf 0 zurück
-const bergmann = { x: 0, y: 0, vx: 0, vy: 0, blick: 1, amBoden: false, amLeiter: false, anDecke: false, schritt: 0, schwung: 0, schlagNachUnten: false };
+const bergmann = { x: 0, y: 0, vx: 0, vy: 0, blick: 1, amBoden: false, amLeiter: false, anDecke: false, aufTreppe: false, schritt: 0, schwung: 0, schlagNachUnten: false };
 
 // In welcher Spalte steht der Bergmann (gemessen an seiner Mitte), in welcher Zeile sind seine Füße?
 const spalteVon = (b = bergmann) => Math.floor((b.x + BERGMANN_BREITE / 2) / BLOCK);
@@ -50,11 +50,35 @@ function obenAufLeiter(b) {
   return Math.abs(fuss - zeile * BLOCK) < 1.5 && holeBlock(x, zeile) === LEITER && holeBlock(x, zeile - 1) !== LEITER;
 }
 
+// ---------- Treppen ----------
+// Eine Treppe füllt ein halbes Dreieck. Wo genau ist ihr Boden unter dem Bergmann?
+// Gemessen wird am höchsten Punkt unter seinem Kasten, darum stößt er oben nicht an die nächste Stufe.
+// Gibt die Höhe in Pixeln zurück oder null, wenn unter ihm keine Treppe ist.
+const TREPPE_STUFE = 14;       // so hoch steigt er auf einer Treppe auf einmal (Pixel)
+const TREPPE_HAFT = 10;        // so weit „klebt“ er beim Hinuntergehen an der Treppe, statt zu hüpfen
+function treppenBoden(b) {
+  const links = b.x, rechts = b.x + BERGMANN_BREITE, fuss = b.y + BERGMANN_HOEHE;
+  const x0 = Math.floor(links / BLOCK), x1 = Math.floor((rechts - 0.001) / BLOCK);
+  const y0 = Math.floor((fuss - TREPPE_STUFE) / BLOCK), y1 = Math.floor((fuss + TREPPE_HAFT) / BLOCK);
+  let boden = null;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const art = holeBlock(x, y);
+    if (art !== TREPPE_RECHTS && art !== TREPPE_LINKS) continue;
+    // wie weit ragt der Kasten in die Treppe hinein – von der niedrigen Seite aus gemessen?
+    const hinein = art === TREPPE_RECHTS ? Math.min(rechts, (x + 1) * BLOCK) - x * BLOCK : (x + 1) * BLOCK - Math.max(links, x * BLOCK);
+    const hoehe = (y + 1) * BLOCK - Math.max(0, Math.min(BLOCK, hinein));
+    if (boden === null || hoehe < boden) boden = hoehe;
+  }
+  return boden;
+}
+
 // ---------- Bewegen ----------
 // eingabe.richtung: -1 links, 0 stehen, 1 rechts;  eingabe.springen: true/false
 function bewegeBergmann(b, dt, eingabe) {
-  // sanft anlaufen und abbremsen (in der Luft etwas träger)
-  const ziel = eingabe.richtung * LAUF_TEMPO;
+  const warAmBoden = b.amBoden, warAufTreppe = b.aufTreppe;
+  b.aufTreppe = false;
+  // sanft anlaufen und abbremsen (in der Luft etwas träger), auf Treppen schneller
+  const ziel = eingabe.richtung * LAUF_TEMPO * (warAufTreppe ? TREPPEN_TEMPO : 1);
   b.vx += (ziel - b.vx) * Math.min(1, dt * (b.amBoden ? 14 : 6));
   if (eingabe.richtung) b.blick = eingabe.richtung;
   b.amLeiter = anLeiter(b);
@@ -80,6 +104,12 @@ function bewegeBergmann(b, dt, eingabe) {
   for (let i = 0; i < schritte; i++) {
     // erst waagerecht ...
     b.x += b.vx * t;
+    // Auf einer Treppe: an der Kante zur nächsten Stufe ein paar Pixel hochsteigen statt anzustoßen
+    let gestiegen = 0;
+    if (b.vx !== 0 && warAmBoden && stoesstAn(b) && treppenBoden(b) !== null) {
+      while (gestiegen < 8 && stoesstAn(b)) { b.y -= 1; gestiegen++; }
+      if (stoesstAn(b)) { b.y += gestiegen; gestiegen = 0; }
+    }
     if (b.vx !== 0 && stoesstAn(b)) {
       if (b.vx > 0) b.x = Math.floor((b.x + BERGMANN_BREITE) / BLOCK) * BLOCK - BERGMANN_BREITE - 0.01;
       else b.x = (Math.floor(b.x / BLOCK) + 1) * BLOCK + 0.01;
@@ -99,6 +129,15 @@ function bewegeBergmann(b, dt, eingabe) {
       if (b.vy > 0) { b.y = Math.floor((b.y + BERGMANN_HOEHE) / BLOCK) * BLOCK - BERGMANN_HOEHE - 0.01; b.amBoden = true; }
       else { b.y = (Math.floor(b.y / BLOCK) + 1) * BLOCK + 0.01; b.anDecke = true; }   // Kopf an der Decke
       b.vy = 0;
+    }
+    // Auf einer Treppe: die Füße stehen auf ihrem schrägen Boden
+    if (b.vy >= 0) {
+      const boden = treppenBoden(b), fuss = b.y + BERGMANN_HOEHE;
+      if (boden !== null && fuss >= boden - (warAmBoden || b.amBoden ? TREPPE_HAFT : 0) && fuss <= boden + TREPPE_STUFE) {
+        b.y = boden - BERGMANN_HOEHE - 0.01;
+        if (stoesstAn(b)) b.y = fuss - BERGMANN_HOEHE;           // Kopf würde anstoßen: lieber nicht
+        else { b.vy = 0; b.amBoden = true; b.aufTreppe = true; }
+      }
     }
   }
   // Prüfen, ob direkt unter den Füßen Boden ist (auch wenn er gerade still steht)

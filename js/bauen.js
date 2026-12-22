@@ -1,10 +1,13 @@
 // Grubenwerk – bauen.js
 // Leitern und Fackeln setzen und wieder abbauen, und das Baumenü unten rechts.
+// Treppen und Stützbalken stehen in treppen.js.
 
 let leitern = START_LEITERN;           // so viele Leitern trägt der Bergmann bei sich
 const gesetzteLeitern = new Set();     // "x,y" aller Leitern in der Welt (für das Neuladen der Seite)
 let fackeln = START_FACKELN;           // so viele Fackeln trägt der Bergmann bei sich
 const gesetzteFackeln = new Set();     // "x,y" aller Fackeln in der Welt
+let holz = START_HOLZ;                 // so viel Holz hat er für Treppen und Stützbalken
+const gebaut = new Map();              // "x,y" -> Treppe oder Stützbalken (für das Neuladen der Seite)
 
 // ---------- Wo darf eine Leiter hin? ----------
 // Nur in einen gegrabenen Gang unter der Grasnarbe, nicht in den Himmel und nicht in eine Mulde.
@@ -105,6 +108,14 @@ function zeigeBaumenue() {
   knopf.classList.toggle('leer', leitern === 0);
   knopf.classList.toggle('an', leiterBau);
   document.getElementById('bauFackel').classList.toggle('leer', fackeln === 0);
+  const treppen = Math.min(holz, steineImBesitz());       // so viele Treppen kann er gerade bauen
+  document.getElementById('treppenZahl').textContent = treppen;
+  document.getElementById('holzZahl').textContent = holz;
+  const tKnopf = document.getElementById('bauTreppe');
+  tKnopf.classList.toggle('leer', treppen === 0);
+  tKnopf.classList.toggle('an', treppeGedrueckt && treppeHaltezeit >= ASSISTENT_NACH);
+  document.getElementById('treppenText').textContent = `${holz} Holz · ${steineImBesitz()} Stein · Taste T`;
+  document.getElementById('bauStuetze').classList.toggle('leer', holz === 0);
   knopf.setAttribute('aria-pressed', leiterBau);
   document.getElementById('leiterBauText').textContent = leiterBau ? 'an · hoch = bauen' : 'aus · Taste L';
 }

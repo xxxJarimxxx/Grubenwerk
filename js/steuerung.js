@@ -134,7 +134,8 @@ function startNeueWelt(nr) {
   nimmHacke(0); zeigeHacke();
   muenzen = 0; zeigeMuenzen();
   leitern = START_LEITERN; gesetzteLeitern.clear();
-  fackeln = START_FACKELN; gesetzteFackeln.clear(); zeigeBaumenue();
+  fackeln = START_FACKELN; gesetzteFackeln.clear();
+  holz = START_HOLZ; gebaut.clear(); treppeGedrueckt = false; zeigeBaumenue();
   lampeNr = 0; gesehen.clear();
   entdeckt.clear(); AM_ANFANG_BEKANNT.forEach(a => entdeckt.add(a)); zeigeLegende(); leisteMessen();
   letzteSchicht = -1;
