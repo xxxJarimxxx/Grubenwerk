@@ -13,6 +13,7 @@ function loop(jetzt) {
   bewegeBergmann(bergmann, dt, e);
   aktualisiereGraben(dt, e);
   aktualisiereDorf();
+  aktualisiereSchmelze(dt);
   kameraFolgen(dt);
   draw(spielzeit);
   aktualisiereSpeichern(dt);
@@ -46,6 +47,10 @@ function wendeAn(gespeichert) {
   nimmRucksack(Math.min(gespeichert.rucksackNr || 0, RUCKSAECKE.length - 1));
   (gespeichert.rucksack || []).forEach((p, i) => { if (i < rucksack.length) rucksack[i] = p; });
   for (const [art, n] of gespeichert.lager || []) if (BLOECKE[art] && n > 0) lager.set(art, n);
+  if (gespeichert.ofen) {
+    ofen.auftraege = (gespeichert.ofen.auftraege || []).filter(nr => REZEPTE[nr]);
+    ofen.uhr = gespeichert.ofen.uhr || 0;
+  }
   Object.assign(cam, gespeichert.cam);
   if (gespeichert.bergmann) Object.assign(bergmann, gespeichert.bergmann);
   if (!gespeichert.bergmann || stoesstAn(bergmann)) bergmannStart();

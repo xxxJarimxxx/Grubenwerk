@@ -25,7 +25,7 @@ function spielstand() {
     gegraben: packeGegraben(gegraben), hacke: { nr: hacke.nr, haltbarkeit: hacke.haltbarkeit }, rucksack, muenzen,
     leitern, gesetzteLeitern: [...gesetzteLeitern], entdeckt: [...entdeckt],
     fackeln, gesetzteFackeln: [...gesetzteFackeln], lampeNr,
-    rucksackNr, lager: [...lager],
+    rucksackNr, lager: [...lager], ofen: { auftraege: ofen.auftraege, uhr: ofen.uhr },
   };
 }
 

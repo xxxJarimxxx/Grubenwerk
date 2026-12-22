@@ -4,6 +4,23 @@
 
 const lager = new Map();          // was im Lagerhaus liegt: Blockart -> Anzahl
 
+// Wie viele davon hat der Bergmann insgesamt – im Rucksack und im Lager?
+function imBesitz(art) {
+  return (lager.get(art) || 0) + rucksack.reduce((s, p) => s + (p && p.art === art ? p.anzahl : 0), 0);
+}
+// So viele wegnehmen (für die Schmelze oder den Schmied): erst aus dem Rucksack, dann aus dem Lager
+function nimmAusBesitz(art, anzahl) {
+  for (let i = rucksack.length - 1; i >= 0 && anzahl > 0; i--) {
+    const p = rucksack[i];
+    if (!p || p.art !== art) continue;
+    const k = Math.min(anzahl, p.anzahl);
+    p.anzahl -= k; anzahl -= k;
+    if (!p.anzahl) rucksack[i] = null;
+  }
+  if (anzahl > 0) { lager.set(art, (lager.get(art) || 0) - anzahl); if (lager.get(art) <= 0) lager.delete(art); }
+  zeigeRucksack();
+}
+
 // ---------- Lagerhaus ----------
 function einlagern(arten) {
   let stueck = 0;

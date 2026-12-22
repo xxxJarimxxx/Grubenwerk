@@ -44,29 +44,14 @@ const BERGMANN_FARBEN = {
   hose: '#5a4632', stiefel: '#2b211a', auge: '#2a1d14'
 };
 
-// ---------- Die Spitzhacken (zum Drehen!) ----------
-// stufe:       Blöcke mit höherer Härte schafft sie nicht
-// staerke:     so viel Schaden macht ein Schlag (Stein hat 3 Lebenspunkte, Eisen 6)
-// haltbarkeit: so viele Blöcke hält sie, dann ist sie stumpf und muss zum Schmied
-// preis:       so viele Münzen will der Schmied dafür
-// kopf:        Farbe des Hackenkopfs
-// Eine neue Hacke = eine neue Zeile. Mehr muss man nicht ändern.
-const HACKEN = [
-  { name: 'Alte Hacke',  stufe: 1, staerke: 1, haltbarkeit: 10, preis: 0,   kopf: '#9aa1a6' },
-  { name: 'Kupferhacke', stufe: 2, staerke: 2, haltbarkeit: 20, preis: 25,  kopf: '#e07a3c' },
-  { name: 'Zinnhacke',   stufe: 2, staerke: 3, haltbarkeit: 30, preis: 80,  kopf: '#cfe0ea' },
-  { name: 'Eisenhacke',  stufe: 3, staerke: 4, haltbarkeit: 45, preis: 200, kopf: '#5d6166' },
-  { name: 'Stahlhacke',  stufe: 4, staerke: 6, haltbarkeit: 70, preis: 600, kopf: '#aeb6bf' },
-  { name: 'Goldhacke',   stufe: 5, staerke: 8, haltbarkeit: 100, preis: 1500, kopf: '#f5c542' },
-  { name: 'Rubinhacke',  stufe: 6, staerke: 11, haltbarkeit: 140, preis: 4000, kopf: '#d6243a' }
-];
 const SCHLAG_PAUSE = 0.28;            // Sekunden zwischen zwei Schlägen
 
 // ---------- Das Dorf an der Oberfläche (zum Drehen!) ----------
 const HAUS_BREITE = 5;                // so viele Blöcke breit ist ein Haus
 const HAENDLER_SPALTE = 13;           // hier fängt das Haus des Händlers an (links vom Mineneingang)
 const SCHMIED_SPALTE = 30;            // hier fängt die Schmiede an (rechts vom Mineneingang)
-const LAGER_SPALTE = 6;               // hier fängt das Lagerhaus an (ganz links im Dorf)
+const SCHMELZE_SPALTE = 0;            // hier fängt die Schmelze an (ganz links am Felsen)
+const LAGER_SPALTE = 6;               // hier fängt das Lagerhaus an (links im Dorf)
 const SCHNEIDER_SPALTE = 37;          // hier fängt das Haus des Schneiders an (ganz rechts im Dorf)
 const LEITER_PREIS = 2;               // so viele Münzen kostet eine Leiter beim Schmied
 const START_LEITERN = 50;             // so viele Leitern hat der Bergmann zu Beginn einer Welt
@@ -96,7 +81,8 @@ const LAMPEN = [
 // ab:       erst ab dieser Tiefe gibt es dieses Erz (Meter)
 const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, FELSWAND = 7, EISEN = 8,
   FUNDAMENT = 9, LEITER = 10, SILBER = 11, GOLD = 12, RUBIN = 13, SMARAGD = 14,
-  LEHM = 15, GRAUFELS = 16, TIEFSTEIN = 17, BASALT = 18, SCHIEFER = 19, FACKEL = 20, KIES = 21, TRUHE = 22;
+  LEHM = 15, GRAUFELS = 16, TIEFSTEIN = 17, BASALT = 18, SCHIEFER = 19, FACKEL = 20, KIES = 21, TRUHE = 22,
+  KUPFERBARREN = 23, ZINNBARREN = 24, EISENBARREN = 25, SILBERBARREN = 26, GOLDBARREN = 27;
 const BLOECKE = [
   { name: 'Luft',        farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   },
   { name: 'Erde',        farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,   fest: true,  fund: 0   },
@@ -120,7 +106,43 @@ const BLOECKE = [
   { name: 'Schiefer',    farbe: '#3d4a57', sprenkel: null,      haerte: 6,  wert: 5,   fest: true,  fund: 0.3 },
   { name: 'Fackel',      farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   },
   { name: 'Kies',        farbe: '#8f8577', sprenkel: null,      haerte: 1,  wert: 0,   fest: true,  fund: 0   },
-  { name: 'Schatztruhe', farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   }
+  { name: 'Schatztruhe', farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   },
+  // Barren gibt es nicht in der Erde, nur aus der Schmelze (barren: true = als Barren malen)
+  { name: 'Kupferbarren', farbe: '#d9773a', sprenkel: null,     haerte: 0,  wert: 25,  fest: false, fund: 0, barren: true },
+  { name: 'Zinnbarren',   farbe: '#c3d3dc', sprenkel: null,     haerte: 0,  wert: 36,  fest: false, fund: 0, barren: true },
+  { name: 'Eisenbarren',  farbe: '#8d8683', sprenkel: null,     haerte: 0,  wert: 60,  fest: false, fund: 0, barren: true },
+  { name: 'Silberbarren', farbe: '#e8edf2', sprenkel: null,     haerte: 0,  wert: 120, fest: false, fund: 0, barren: true },
+  { name: 'Goldbarren',   farbe: '#f5c542', sprenkel: null,     haerte: 0,  wert: 240, fest: false, fund: 0, barren: true }
+];
+
+// ---------- Die Spitzhacken (zum Drehen!) ----------
+// stufe:       Blöcke mit höherer Härte schafft sie nicht
+// staerke:     so viel Schaden macht ein Schlag (Stein hat 3 Lebenspunkte, Eisen 6)
+// haltbarkeit: so viele Blöcke hält sie, dann ist sie stumpf und muss zum Schmied
+// preis:       so viele Münzen will der Schmied dafür
+// barren:      dazu noch so viele Barren aus der Schmelze (ab der Eisenhacke)
+// kopf:        Farbe des Hackenkopfs
+// Eine neue Hacke = eine neue Zeile. Mehr muss man nicht ändern.
+const HACKEN = [
+  { name: 'Alte Hacke',  stufe: 1, staerke: 1, haltbarkeit: 10, preis: 0,   kopf: '#9aa1a6' },
+  { name: 'Kupferhacke', stufe: 2, staerke: 2, haltbarkeit: 20, preis: 25,  kopf: '#e07a3c' },
+  { name: 'Zinnhacke',   stufe: 2, staerke: 3, haltbarkeit: 30, preis: 80,  kopf: '#cfe0ea' },
+  { name: 'Eisenhacke',  stufe: 3, staerke: 4, haltbarkeit: 45, preis: 300, kopf: '#5d6166', barren: { art: EISENBARREN, anzahl: 5 } },
+  { name: 'Stahlhacke',  stufe: 4, staerke: 6, haltbarkeit: 70, preis: 600, kopf: '#aeb6bf', barren: { art: EISENBARREN, anzahl: 10 } },
+  { name: 'Goldhacke',   stufe: 5, staerke: 8, haltbarkeit: 100, preis: 1500, kopf: '#f5c542', barren: { art: GOLDBARREN, anzahl: 6 } },
+  { name: 'Rubinhacke',  stufe: 6, staerke: 11, haltbarkeit: 140, preis: 4000, kopf: '#d6243a', barren: { art: GOLDBARREN, anzahl: 10 } }
+];
+// ---------- Die Schmelze (zum Drehen!) ----------
+// aus:   was in den Ofen kommt (Blockart: Anzahl)
+// wird:  welcher Barren herauskommt
+// dauer: so viele Sekunden braucht ein Barren
+// Ein neues Rezept = eine neue Zeile.
+const REZEPTE = [
+  { aus: { [KUPFER]: 3, [KOHLE]: 1 }, wird: KUPFERBARREN, dauer: 4 },
+  { aus: { [ZINN]: 3,   [KOHLE]: 1 }, wird: ZINNBARREN,   dauer: 5 },
+  { aus: { [EISEN]: 3,  [KOHLE]: 1 }, wird: EISENBARREN,  dauer: 6 },
+  { aus: { [SILBER]: 3, [KOHLE]: 1 }, wird: SILBERBARREN, dauer: 8 },
+  { aus: { [GOLD]: 3,   [KOHLE]: 1 }, wird: GOLDBARREN,   dauer: 10 }
 ];
 
 // ---------- Höhlen, Adern, Kies und Truhen (zum Drehen!) ----------

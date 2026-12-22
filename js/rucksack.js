@@ -132,7 +132,7 @@ function zeigeRucksack(neu) {
       if (!p) return '<div class="platz leer"></div>';
       const b = BLOECKE[p.art];
       return `<div class="platz${i === neu ? ' neu' : ''}" title="${b.name}">
-        <i style="background:${b.farbe}">${b.sprenkel ? `<em style="background:${b.sprenkel}"></em>` : ''}</i>
+        <i${b.barren ? ' class="barren"' : ''} style="background:${b.farbe}">${b.sprenkel ? `<em style="background:${b.sprenkel}"></em>` : ''}</i>
         <b>${p.anzahl}</b><span>${b.name}</span></div>`;
     }).join('') + '</div>';
   zeigeHacke();                                       // Seil-Knopf, wenn der Rucksack voll ist

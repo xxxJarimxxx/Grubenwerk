@@ -129,7 +129,7 @@ function startNeueWelt(nr) {
   rekord = 0; letzteTiefe = -1;
   schaden.clear(); gegraben.length = 0;
   nimmRucksack(0); rucksack.fill(null); brocken.length = 0; fallenderKies.length = 0;
-  lager.clear();
+  lager.clear(); ofen.auftraege = []; ofen.uhr = 0; huepfendeBarren.length = 0;
   zeigeRucksack();
   nimmHacke(0); zeigeHacke();
   muenzen = 0; zeigeMuenzen();

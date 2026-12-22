@@ -3,10 +3,11 @@
 // Lagerhaus und Schneider stehen in lager.js, gezeichnet wird in dorf-zeichnen.js.
 
 let muenzen = 0;                // so viele Münzen hat der Bergmann
-let naheTuer = null;            // vor welcher Tür steht er gerade? 'haendler', 'schmied', 'lager', 'schneider' oder null
+let naheTuer = null;            // vor welcher Tür steht er gerade? 'schmelze', 'lager', 'haendler', 'schmied', 'schneider' oder null
 let offenerLaden = null;        // welches Ladenfenster ist offen?
 
 const HAEUSER = {
+  schmelze:  { spalte: SCHMELZE_SPALTE,  name: 'Schmelze', knopf: 'Zur Schmelze' },
   lager:     { spalte: LAGER_SPALTE,     name: 'Lagerhaus' },
   haendler:  { spalte: HAENDLER_SPALTE,  name: 'Händler' },
   schmied:   { spalte: SCHMIED_SPALTE,   name: 'Schmied' },
@@ -36,7 +37,7 @@ function zeigeHandelnKnopf() {
   const zeigen = naheTuer && !offenerLaden;
   handelnEl.hidden = !zeigen;
   document.body.classList.toggle('anTuer', !!naheTuer);
-  if (zeigen) handelnEl.innerHTML = `Zum ${HAEUSER[naheTuer].name} <small>Taste E</small>`;
+  if (zeigen) handelnEl.innerHTML = `${HAEUSER[naheTuer].knopf || 'Zum ' + HAEUSER[naheTuer].name} <small>Taste E</small>`;
 }
 handelnEl.onclick = () => { if (naheTuer) oeffneLaden(naheTuer); };
 
@@ -58,11 +59,12 @@ function zeigeLaden() {
   else if (offenerLaden === 'schmied') ladenEl.innerHTML = schmiedFenster();
   else if (offenerLaden === 'lager') ladenEl.innerHTML = lagerFenster();
   else if (offenerLaden === 'schneider') ladenEl.innerHTML = schneiderFenster();
+  else if (offenerLaden === 'schmelze') ladenEl.innerHTML = schmelzeFenster();
 }
 // Ein kleines Bildchen eines Blocks (wie im Rucksack)
 const blockBild = art => {
   const b = BLOECKE[art];
-  return `<i class="bild" style="background:${b.farbe}">${b.sprenkel ? `<em style="background:${b.sprenkel}"></em>` : ''}</i>`;
+  return `<i class="bild${b.barren ? ' barren' : ''}" style="background:${b.farbe}">${b.sprenkel ? `<em style="background:${b.sprenkel}"></em>` : ''}</i>`;
 };
 const leiterBild = '<svg class="leiterbild" viewBox="0 0 20 24" aria-hidden="true"><path d="M4 0h3v24H4zM13 0h3v24h-3zM7 3h6v2H7zM7 9h6v2H7zM7 15h6v2H7zM7 21h6v2H7z"/></svg>';
 const fackelBild = '<svg class="leiterbild" viewBox="0 0 20 24" aria-hidden="true"><path d="M8 11h4v13H8z" fill="#6b4325"/><path d="M10 0C6 5 6 9 10 11c4-2 4-6 0-11z" fill="#ff8a1f"/><path d="M10 5c-2 2-2 4 0 5 2-1 2-3 0-5z" fill="#ffe27a"/></svg>';
@@ -76,7 +78,8 @@ const waren = () => rucksackInhalt().filter(w => BLOECKE[w.art].wert > 0);
 function haendlerFenster() {
   const liste = waren();
   const summe = liste.reduce((s, w) => s + w.anzahl * BLOECKE[w.art].wert, 0);
-  const preise = LEGENDE.filter(a => entdeckt.has(a) && BLOECKE[a].wert > 0)
+  const barren = REZEPTE.filter(r => entdeckt.has(erzVon(r))).map(r => r.wird);
+  const preise = [...LEGENDE.filter(a => entdeckt.has(a) && BLOECKE[a].wert > 0), ...barren]
     .map(a => `<span>${blockBild(a)}${BLOECKE[a].wert}</span>`).join('');
   return kopf('Händler') + (liste.length
     ? `<p class="sagt">„Glück auf! Zeig mal, was du gefunden hast.“</p>
@@ -98,19 +101,29 @@ function vorratReihe(bild, name, preis, aktion) {
 }
 // Eine Zeile in einer Liste mit Stufen (Hacken, Lampen, Rucksäcke):
 // i = welche Stufe, jetzt = welche man gerade hat. Rechts steht „Hast du“, ✓, ein Kaufknopf oder was noch fehlt.
-function stufenZeile(i, jetzt, preis, aktion, bild, text) {
+// barren = { art, anzahl }, wenn es außer Münzen auch Barren kostet
+function stufenZeile(i, jetzt, preis, aktion, bild, text, barren) {
+  const fehlenBarren = barren ? Math.max(0, barren.anzahl - imBesitz(barren.art)) : 0;
+  const kannKaufen = muenzen >= preis && !fehlenBarren;
+  const kosten = `${preis} <i class="muenze"></i>${barren ? ` + ${barren.anzahl} ${blockBild(barren.art)}` : ''}`;
   let rechts;
   if (i === jetzt) rechts = '<span class="hast">Hast du</span>';
   else if (i < jetzt) rechts = '<span class="alt">✓</span>';
-  else if (muenzen >= preis) rechts = `<button type="button" data-aktion="${aktion}" data-nr="${i}">${preis} <i class="muenze"></i></button>`;
-  else rechts = `<span class="fehlt"><span>${preis} <i class="muenze"></i></span><small>noch ${preis - muenzen}</small></span>`;
-  const klasse = i === jetzt ? 'jetzt' : i > jetzt && muenzen < preis ? 'zuteuer' : '';
+  else if (kannKaufen) rechts = `<button type="button" data-aktion="${aktion}" data-nr="${i}">${kosten}</button>`;
+  else {
+    const noch = barren
+      ? [muenzen < preis ? `${preis - muenzen} Münzen` : '', fehlenBarren ? `${fehlenBarren} ${BLOECKE[barren.art].name}` : ''].filter(Boolean).join(' + ')
+      : preis - muenzen;
+    rechts = `<span class="fehlt"><span>${kosten}</span><small>noch ${noch}</small></span>`;
+  }
+  const klasse = i === jetzt ? 'jetzt' : i > jetzt && !kannKaufen ? 'zuteuer' : '';
   return `<li class="${klasse}">${bild}<span class="name">${text}</span>${rechts}</li>`;
 }
-// Bezahlen: reicht das Geld, werden die Münzen abgezogen und es gibt true
-function bezahle(preis) {
-  if (muenzen < preis) return false;
+// Bezahlen: reicht es, werden Münzen (und Barren) abgezogen und es gibt true
+function bezahle(preis, barren) {
+  if (muenzen < preis || (barren && imBesitz(barren.art) < barren.anzahl)) return false;
   muenzen -= preis;
+  if (barren) nimmAusBesitz(barren.art, barren.anzahl);
   zeigeMuenzen();
   return true;
 }
@@ -139,11 +152,12 @@ function schmiedFenster() {
   const reihen = HACKEN.map((h, i) => stufenZeile(i, hacke.nr, h.preis, 'kaufen',
     `<i class="hackenkopf" style="background:${h.kopf}"></i>`,
     `${h.name}<small>Stufe ${h.stufe} · Stärke ${h.staerke} · hält ${h.haltbarkeit} Blöcke</small>
-      <small class="reicht">${reichtBis(h.stufe)}</small>`)).join('');
+      <small class="reicht">${reichtBis(h.stufe)}</small>`, h.barren)).join('');
   return kopf('Schmied') +
     `<p class="sagt">„Glück auf! Gib mal deine Hacke her.“</p>
      <button type="button" class="gross" data-aktion="schaerfen" ${scharf ? 'disabled' : ''}>
        ${scharf ? 'Deine Hacke ist scharf' : `Hacke schärfen (${hacke.haltbarkeit} von ${hacke.maxHaltbarkeit}) – kostenlos`}</button>
+     ${HACKEN.some((h, i) => i > hacke.nr && h.barren) ? '<p class="leer">Ab der Eisenhacke brauche ich Barren aus der Schmelze.</p>' : ''}
      <ul class="waren hacken">${reihen}</ul>
      <h3>Lampen <small>so weit leuchtet sie</small></h3>
      <ul class="waren">${lampenReihen()}</ul>
@@ -171,6 +185,7 @@ ladenEl.addEventListener('click', e => {
   if (aktion === 'allesEinlagern') einlagern(rucksackInhalt().map(w => w.art));
   if (aktion === 'mitnehmen') mitnehmen(Number(knopf.dataset.art));
   if (aktion === 'rucksack') kaufeRucksack(Number(knopf.dataset.nr));
+  if (aktion === 'schmelzen') schmelze(Number(knopf.dataset.nr), Number(knopf.dataset.anzahl));
   zeigeLaden();
 });
 
@@ -195,7 +210,7 @@ function schaerfe() {
 }
 function kaufeHacke(nr) {
   const h = HACKEN[nr];
-  if (!h || nr <= hacke.nr || !bezahle(h.preis)) return;
+  if (!h || nr <= hacke.nr || !bezahle(h.preis, h.barren)) return;
   nimmHacke(nr);
   funken(ambossX(), -16, 24);
   zeigeHacke();

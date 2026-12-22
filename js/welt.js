@@ -85,7 +85,7 @@ function erdGrenze(x) {
 // Kleine Mulden in der Wiese: hier liegt die Grasnarbe 1 oder 2 Blöcke tiefer.
 // Neben der Startspalte und im Dorf gibt es keine, damit der Bergmann auf festem Boden beginnt
 // und die Häuser gerade stehen.
-const unterHaus = x => [LAGER_SPALTE, HAENDLER_SPALTE, SCHMIED_SPALTE, SCHNEIDER_SPALTE]
+const unterHaus = x => [SCHMELZE_SPALTE, LAGER_SPALTE, HAENDLER_SPALTE, SCHMIED_SPALTE, SCHNEIDER_SPALTE]
   .some(s => x >= s && x < s + HAUS_BREITE);
 function muldenTiefe(x) {
   for (let i = 0; i < MULDEN; i++) {
