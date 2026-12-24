@@ -3,7 +3,7 @@
 // Mit Internet wird immer zuerst die neueste Version geholt (neue Abende kommen sofort an),
 // ohne Internet nimmt das Spiel die gespeicherte Kopie.
 // Neue Datei im Ordner js/? Dann hier in die Liste schreiben.
-const CACHE = 'grubenwerk-v3';
+const CACHE = 'grubenwerk-v4';
 const FILES = [
   './', './index.html', './css/style.css', './manifest.webmanifest',
   './fonts/alegreya-sans-500.woff2', './fonts/alegreya-sans-800.woff2',
@@ -25,6 +25,7 @@ const FILES = [
   "./js/start.js",
   "./js/steuerung.js",
   "./js/treppen.js",
+  "./js/aufzug.js",
   "./js/welt-zeichnen.js",
   "./js/welt.js",
 ];

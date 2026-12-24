@@ -152,7 +152,21 @@ function erzeugeAbschnitt(nr) {
       if (zufall() < TRUHEN_ANTEIL) bloecke[i(x, zeile)] = TRUHE;
     }
   }
+  if (nr === 0) baueSchacht(bloecke, i);
   abschnitte.set(nr, bloecke);
+}
+
+// Der Aufzugsschacht: eine Spalte SCHACHT von der Grasnarbe bis SCHACHT_UNTEN,
+// an jeder Haltestelle unten ein kleiner Absatz links und rechts mit festem Boden.
+function baueSchacht(bloecke, i) {
+  for (let y = 0; y <= SCHACHT_UNTEN; y++) bloecke[i(AUFZUG_SPALTE, y)] = SCHACHT;
+  for (const h of HALTESTELLEN) {
+    if (h.zeile < 0) continue;
+    for (let d = 1; d <= ABSATZ_BREITE; d++) for (const x of [AUFZUG_SPALTE - d, AUFZUG_SPALTE + d]) {
+      bloecke[i(x, h.zeile)] = LUFT;
+      if (!BLOECKE[bloecke[i(x, h.zeile + 1)]].fest) bloecke[i(x, h.zeile + 1)] = SCHICHTEN[schichtNr(x, h.zeile + 1)].gestein;
+    }
+  }
 }
 
 // Eine Erzader: Sie wandert vom Startpunkt aus zufällig weiter und ersetzt dabei nur Gestein.

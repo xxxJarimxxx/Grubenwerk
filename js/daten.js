@@ -40,6 +40,26 @@ const KLETTER_TEMPO = 120;     // so schnell klettert er auf Leitern (Pixel pro 
 const TREPPEN_TEMPO = 1.6;     // auf Treppen läuft er so viel schneller (1.6 = schräg hoch doppelt so schnell wie auf Leitern)
 const BERGMANN_BREITE = 20, BERGMANN_HOEHE = 30;   // passt durch einen Gang, der einen Block hoch ist
 const START_SPALTE = 24;       // hier steht er zu Beginn
+
+// ---------- Aufzug (Abend 13) ----------
+const AUFZUG_SPALTE = 27;      // in dieser Spalte geht der Schacht nach unten, darüber steht der Förderturm
+const ABSATZ_BREITE = 3;       // so viele Blöcke breit ist der Absatz links und rechts an jeder Haltestelle unten
+// Haltestellen: zeile = die Zeile, in der die Kabine dort steht (-1 = an der Oberfläche)
+const HALTESTELLEN = [
+  { zeile: -1, name: 'Förderturm' },
+  { zeile: 24, name: 'Haltestelle 25 m' }
+];
+const SCHACHT_UNTEN = 25;      // die unterste Zeile des Schachts (darauf steht die Kabine an der letzten Haltestelle)
+// Wie schnell fährt die Kabine? v = Höchsttempo, anfahren = wie schnell sie schneller wird (Pixel pro Sekunde)
+const AUFZUG_TEMPI = [
+  { name: 'Gemütlich', v: 110, anfahren: 120 },
+  { name: 'Flott',     v: 240, anfahren: 300 },
+  { name: 'Rakete',    v: 1100, anfahren: 2000, rakete: true }
+];
+const KABINEN_FARBEN = [
+  { name: 'Holz', farbe: '#8a5a32' }, { name: 'Rot', farbe: '#c8402e' }, { name: 'Blau', farbe: '#2f7fd0' },
+  { name: 'Grün', farbe: '#3a9a4a' }, { name: 'Gelb', farbe: '#e8b22e' }, { name: 'Lila', farbe: '#8d4fb5' }
+];
 const BERGMANN_FARBEN = {
   helm: '#f2c230', lampe: '#fff6b0', haut: '#f1c39b', hemd: '#3f6fb0',
   hose: '#5a4632', stiefel: '#2b211a', auge: '#2a1d14'
@@ -86,7 +106,7 @@ const LUFT = 0, ERDE = 1, STEIN = 2, KOHLE = 3, KUPFER = 4, ZINN = 5, GRAS = 6, 
   FUNDAMENT = 9, LEITER = 10, SILBER = 11, GOLD = 12, RUBIN = 13, SMARAGD = 14,
   LEHM = 15, GRAUFELS = 16, TIEFSTEIN = 17, BASALT = 18, SCHIEFER = 19, FACKEL = 20, KIES = 21, TRUHE = 22,
   KUPFERBARREN = 23, ZINNBARREN = 24, EISENBARREN = 25, SILBERBARREN = 26, GOLDBARREN = 27,
-  TREPPE_RECHTS = 28, TREPPE_LINKS = 29, STUETZE = 30;
+  TREPPE_RECHTS = 28, TREPPE_LINKS = 29, STUETZE = 30, SCHACHT = 31;
 const BLOECKE = [
   { name: 'Luft',        farbe: null,      sprenkel: null,      haerte: 0,  wert: 0,   fest: false, fund: 0   },
   { name: 'Erde',        farbe: '#7a5233', sprenkel: null,      haerte: 1,  wert: 0,   fest: true,  fund: 0   },
@@ -120,7 +140,9 @@ const BLOECKE = [
   // Selbst gebaut (Abend 12): Treppen füllen ein halbes Dreieck, man läuft auf ihnen schräg
   { name: 'Treppe',       farbe: null,      sprenkel: null,     haerte: 0,  wert: 0,   fest: false, fund: 0 },   // steigt nach rechts
   { name: 'Treppe',       farbe: null,      sprenkel: null,     haerte: 0,  wert: 0,   fest: false, fund: 0 },   // steigt nach links
-  { name: 'Stützbalken',  farbe: null,      sprenkel: null,     haerte: 0,  wert: 0,   fest: false, fund: 0 }
+  { name: 'Stützbalken',  farbe: null,      sprenkel: null,     haerte: 0,  wert: 0,   fest: false, fund: 0 },
+  // Der Aufzugsschacht (Abend 13): fest, außer dort, wo gerade die Kabine ist (siehe istFest in bergmann.js)
+  { name: 'Aufzugsschacht', farbe: null,    sprenkel: null,     haerte: 0,  wert: 0,   fest: true,  fund: 0 }
 ];
 // Aus diesen Brocken kann man Treppenstufen bauen
 const BAUSTEINE = [STEIN, LEHM, GRAUFELS, TIEFSTEIN, BASALT, SCHIEFER];

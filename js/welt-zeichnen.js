@@ -16,6 +16,7 @@ function zeichneBlock(c, art, bx, by, x, y) {
   if (art === LEITER) zeichneLeiter(c, bx, by);
   if (art === TREPPE_RECHTS || art === TREPPE_LINKS) zeichneTreppe(c, bx, by, art === TREPPE_RECHTS);
   if (art === STUETZE) zeichneStuetze(c, bx, by);
+  if (art === SCHACHT) zeichneSchacht(c, bx, by, y);
   if (art === FACKEL) zeichneFackelStiel(c, bx, by);
   if (art === TRUHE) zeichneTruhe(c, bx, by);
   if (art === LUFT && hoehleBei(x, y)) zeichneTropfsteine(c, bx, by, x, y);
@@ -87,6 +88,18 @@ function zeichneTreppe(c, bx, by, steigtRechts) {
     c.fillStyle = '#b07a42'; c.fillRect(x, y, s, 3);                          // Holzkante zum Drauftreten
     c.fillStyle = '#5a3a22'; c.fillRect(x, y + 3, s, 1);
   }
+}
+// Aufzugsschacht: dunkel, mit hölzernen Führungsschienen links und rechts; ganz unten ein Bretterboden
+function zeichneSchacht(c, bx, by, y) {
+  c.fillStyle = '#140e0a'; c.fillRect(bx, by, BLOCK, BLOCK);
+  if (y === SCHACHT_UNTEN) {
+    c.fillStyle = '#6b4325'; c.fillRect(bx, by, BLOCK, BLOCK);
+    c.fillStyle = '#4a2e18'; for (let i = 0; i < 4; i++) c.fillRect(bx, by + i * 8 + 6, BLOCK, 2);
+    return;
+  }
+  c.fillStyle = '#4a2e18'; c.fillRect(bx, by, 4, BLOCK); c.fillRect(bx + BLOCK - 4, by, 4, BLOCK);
+  c.fillStyle = '#8a5a32'; c.fillRect(bx + 1, by, 2, BLOCK); c.fillRect(bx + BLOCK - 3, by, 2, BLOCK);
+  if (y % 2 === 0) { c.fillStyle = '#2e1d10'; c.fillRect(bx + 4, by + 13, BLOCK - 8, 3); }
 }
 // Stützbalken: ein Pfosten mit Querholz unter der Decke und zwei schrägen Streben
 function zeichneStuetze(c, bx, by) {

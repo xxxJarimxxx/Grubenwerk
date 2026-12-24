@@ -21,11 +21,12 @@ function spielstand() {
   return {
     version: SPEICHER_VERSION, zeit: Date.now(),
     samen, cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
-    bergmann: { x: bergmann.x, y: bergmann.y, blick: bergmann.blick }, rekord,
+    // fährt er gerade Aufzug, wird er gleich an der Haltestelle gemerkt, zu der es geht
+    bergmann: { x: bergmann.x, y: kabine.mitfahrer ? haltY(kabine.ziel) + BLOCK - BERGMANN_HOEHE - 0.01 : bergmann.y, blick: bergmann.blick }, rekord,
     gegraben: packeGegraben(gegraben), hacke: { nr: hacke.nr, haltbarkeit: hacke.haltbarkeit }, rucksack, muenzen,
     leitern, gesetzteLeitern: [...gesetzteLeitern], entdeckt: [...entdeckt],
     fackeln, gesetzteFackeln: [...gesetzteFackeln], lampeNr,
-    holz, gebaut: [...gebaut],
+    holz, gebaut: [...gebaut], aufzug: aufzugStand(),
     rucksackNr, lager: [...lager], ofen: { auftraege: ofen.auftraege, uhr: ofen.uhr },
   };
 }

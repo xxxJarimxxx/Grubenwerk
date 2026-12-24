@@ -146,11 +146,11 @@ i.muenze{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-
 .handeln:active{transform:translateX(-50%) translateY(2px)}
 .handeln small{font-size:12px;font-weight:600;opacity:.7;margin-left:6px}
 .handeln[hidden]{display:none}
-body.finger .handeln{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px + var(--ruck-extra,0px))}
+body.finger .handeln{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px + var(--ruck-extra,0px))}
 body.finger .handeln small{display:none}
 body.anTuer .info{display:none}
 @media (hover:none) and (pointer:coarse){
-  .handeln{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px + var(--ruck-extra,0px))}
+  .handeln{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 246px + var(--ruck-extra,0px))}
   .handeln small{display:none}
 }
 
@@ -299,3 +299,10 @@ i.barren,.platz i.barren{border:none;border-radius:2px;clip-path:polygon(18% 0,8
 .imOfen .name{flex:1}
 .imOfen .balken{flex-basis:100%;height:10px;border-radius:5px;background:#1a120c;overflow:hidden}
 .imOfen .balken i{display:block;height:100%;background:linear-gradient(90deg,#f2b63d,#ff7a2a)}
+
+/* Aufzugsfenster: Tempo- und Farbknöpfe */
+.laden .wahl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.laden .wahl button{padding:6px 12px}
+.laden .wahl button.an{background:#6fc24a;color:#173a0c;box-shadow:0 2px 0 #2f6b1f}
+.laden .wahl .farbe{width:40px;height:40px;border-radius:50%;padding:0;border:3px solid #0005}
+.laden .wahl .farbe.an{border-color:#fff;box-shadow:0 0 0 3px #6fc24a}

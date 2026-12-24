@@ -7,11 +7,12 @@ function loop(jetzt) {
   const dt = Math.max(0, Math.min(0.1, (jetzt - letzteZeit) / 1000));   // nie negativ, nie zu groß
   letzteZeit = jetzt; spielzeit += dt;
   const e = eingabe();
-  autoLeitern(e);
-  treppenAssistent(e, dt);                             // T gehalten: schräg nach unten graben und bauen                                      // Leiterbau: beim Hochklettern Leitern setzen
+  const imAufzug = aktualisiereAufzug(dt, e);          // fährt er mit, steht er still in der Kabine
+  autoLeitern(e);                                      // Leiterbau: beim Hochklettern Leitern setzen
+  treppenAssistent(e, dt);                             // T gehalten: schräg nach unten graben und bauen
   e.hoch = e.springen;                                 // nach oben drücken = auch nach oben graben
   if (e.springen && deckeUeberKopf(bergmann) && (bergmann.amBoden || bergmann.amLeiter)) e.springen = false;   // Fels über dem Kopf: hacken statt springen
-  bewegeBergmann(bergmann, dt, e);
+  if (!imAufzug) bewegeBergmann(bergmann, dt, e);
   aktualisiereGraben(dt, e);
   aktualisiereDorf();
   aktualisiereSchmelze(dt);
@@ -57,6 +58,7 @@ function wendeAn(gespeichert) {
     ofen.auftraege = (gespeichert.ofen.auftraege || []).filter(nr => REZEPTE[nr]);
     ofen.uhr = gespeichert.ofen.uhr || 0;
   }
+  stelleAufzug(gespeichert.aufzug || {});
   Object.assign(cam, gespeichert.cam);
   if (gespeichert.bergmann) Object.assign(bergmann, gespeichert.bergmann);
   if (!gespeichert.bergmann || stoesstAn(bergmann)) bergmannStart();

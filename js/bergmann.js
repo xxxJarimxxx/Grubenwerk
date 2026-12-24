@@ -26,7 +26,8 @@ function bergmannStart() {
 const bergmannTiefe = () => Math.max(0, Math.floor((bergmann.y + BERGMANN_HOEHE + 1) / BLOCK));
 
 // ---------- Zusammenstöße ----------
-const istFest = (x, y) => BLOECKE[holeBlock(x, y)].fest;
+// Der Aufzugsschacht ist fest, nur dort nicht, wo gerade die Kabine ist (aufzug.js)
+const istFest = (x, y) => { const art = holeBlock(x, y); return art === SCHACHT ? !kabineBei(y) : BLOECKE[art].fest; };
 
 // Steckt der Kasten des Bergmanns in einem festen Block?
 function stoesstAn(b) {

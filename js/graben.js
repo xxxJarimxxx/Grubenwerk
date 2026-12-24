@@ -92,6 +92,11 @@ function schlage(x, y) {
   if (art === LEITER) { nimmLeiter(x, y); return; }        // Leiter abbauen: kostet keine Haltbarkeit
   if (art === FACKEL) { nimmFackel(x, y); return; }        // Fackel abnehmen
   if (istTreppe(art) || art === STUETZE) { nimmGebautes(x, y); return; }   // Treppe oder Stütze abbauen
+  if (art === SCHACHT) {                                   // Aufzugsschacht: wird nicht gegraben
+    schwebeText(mx, my - 10, 'Klong!', '#d8cbb8');
+    meldung(HALTESTELLEN.some(h => h.zeile === y) ? 'Hier ist die Tür zum Aufzug. Ruf ihn mit „Zum Aufzug“ (Taste E)!' : 'Das ist der Aufzugsschacht – hier wird nicht gegraben.');
+    return;
+  }
   const haerte = haerteBei(x, y, art);
   // Krümel in den Farben des Blocks (Erze liegen im Gestein ihrer Schicht)
   const krumelArt = blockArt.sprenkel ? { farbe: gesteinBei(x, y).farbe, sprenkel: blockArt.sprenkel } : blockArt;

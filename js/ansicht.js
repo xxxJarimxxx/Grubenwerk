@@ -150,6 +150,7 @@ function draw(zeit) {
   zeichneRisse();
   zeichneBrocken(zeit);
   zeichneFallendenKies();
+  zeichneAufzug(zeit);                                   // Förderturm, Seil, Kabine (aufzug.js)
   zeichneDunkelheit(links, rechts, oben, unten, zeit);   // unter Tage wird es dunkel (licht.js)
   zeichneTiefenmarken(oben, unten);
   zeichneFlammen(zeit);

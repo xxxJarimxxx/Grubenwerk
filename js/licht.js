@@ -57,6 +57,7 @@ function zeichneDunkelheit(links, rechts, oben, unten, zeit) {
     sichtbareFackeln.push([fx, fy]);
   }
 
+  quellen.push(...aufzugLichter());                       // Lampen an den Haltestellen und in der Kabine
   // Helligkeit für jeden Block ausrechnen und als Durchsichtigkeit ins kleine Bild schreiben
   if (lichtBild.width !== breite || lichtBild.height !== hoehe) { lichtBild.width = breite; lichtBild.height = hoehe; }
   const bild = lichtCtx.createImageData(breite, hoehe), d = bild.data;

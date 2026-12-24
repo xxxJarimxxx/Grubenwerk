@@ -8,7 +8,7 @@ function zeichneDorf(zeit) {
   zeichneSchmiede(SCHMIED_SPALTE * BLOCK, HAUS_BREITE * BLOCK, zeit);
   zeichneHuepfendeBarren();
   // Hüpfender Pfeil über der Tür, vor der der Bergmann steht
-  if (naheTuer && !offenerLaden) {
+  if (naheTuer && HAEUSER[naheTuer] && !offenerLaden) {
     const x = tuerX(HAEUSER[naheTuer]), y = -114 - Math.abs(Math.sin(zeit * 5)) * 6;   // über dem Schild
     ctx.fillStyle = '#f2b63d'; ctx.strokeStyle = '#3a281b'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x - 9, y - 10); ctx.lineTo(x + 9, y - 10); ctx.lineTo(x, y); ctx.closePath();

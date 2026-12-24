@@ -26,6 +26,7 @@ function aktualisiereDorf() {
   if (b.y < 0 && b.y > -BERGMANN_HOEHE - 24) {
     for (const [art, haus] of Object.entries(HAEUSER)) if (Math.abs(mitte - tuerX(haus)) < 24) tuer = art;
   }
+  if (!tuer && haltestelleAmBergmann()) tuer = 'aufzug';   // am Aufzug (oben oder an einer Haltestelle unten)
   if (tuer === naheTuer) return;
   naheTuer = tuer;
   if (tuer) speichere(true);                           // an einer Tür im Dorf: Spielstand merken
@@ -34,10 +35,11 @@ function aktualisiereDorf() {
 }
 
 function zeigeHandelnKnopf() {
-  const zeigen = naheTuer && !offenerLaden;
+  const zeigen = naheTuer && !offenerLaden && !kabine.mitfahrer;
   handelnEl.hidden = !zeigen;
   document.body.classList.toggle('anTuer', !!naheTuer);
-  if (zeigen) handelnEl.innerHTML = `${HAEUSER[naheTuer].knopf || 'Zum ' + HAEUSER[naheTuer].name} <small>Taste E</small>`;
+  const ort = HAEUSER[naheTuer] || AUFZUG_ORT;
+  if (zeigen) handelnEl.innerHTML = `${ort.knopf || 'Zum ' + ort.name} <small>Taste E</small>`;
 }
 handelnEl.onclick = () => { if (naheTuer) oeffneLaden(naheTuer); };
 
@@ -60,6 +62,7 @@ function zeigeLaden() {
   else if (offenerLaden === 'lager') ladenEl.innerHTML = lagerFenster();
   else if (offenerLaden === 'schneider') ladenEl.innerHTML = schneiderFenster();
   else if (offenerLaden === 'schmelze') ladenEl.innerHTML = schmelzeFenster();
+  else if (offenerLaden === 'aufzug') ladenEl.innerHTML = aufzugFenster();
 }
 // Ein kleines Bildchen eines Blocks (wie im Rucksack)
 const blockBild = art => {
@@ -189,6 +192,10 @@ ladenEl.addEventListener('click', e => {
   if (aktion === 'mitnehmen') mitnehmen(Number(knopf.dataset.art));
   if (aktion === 'rucksack') kaufeRucksack(Number(knopf.dataset.nr));
   if (aktion === 'holz') kaufeHolz(Number(knopf.dataset.anzahl));
+  if (aktion === 'aufzugRufen') rufeAufzug();
+  if (aktion === 'aufzugFahren') fahreZu(HALTESTELLEN[Number(knopf.dataset.nr)]);
+  if (aktion === 'aufzugTempo') waehleAufzugTempo(Number(knopf.dataset.nr));
+  if (aktion === 'kabinenFarbe') kabinenFarbe = Number(knopf.dataset.nr);
   if (aktion === 'schmelzen') schmelze(Number(knopf.dataset.nr), Number(knopf.dataset.anzahl));
   zeigeLaden();
 });

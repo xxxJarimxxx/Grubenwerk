@@ -136,6 +136,7 @@ function startNeueWelt(nr) {
   leitern = START_LEITERN; gesetzteLeitern.clear();
   fackeln = START_FACKELN; gesetzteFackeln.clear();
   holz = START_HOLZ; gebaut.clear(); treppeGedrueckt = false; zeigeBaumenue();
+  stelleAufzug({});
   lampeNr = 0; gesehen.clear();
   entdeckt.clear(); AM_ANFANG_BEKANNT.forEach(a => entdeckt.add(a)); zeigeLegende(); leisteMessen();
   letzteSchicht = -1;
